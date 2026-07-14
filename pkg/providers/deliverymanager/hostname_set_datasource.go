@@ -1,0 +1,99 @@
+// Copyright (c) 2026 Akamai Technologies, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package deliverymanager
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/datasource_hostname_set"
+
+	"github.com/akamai/terraform-provider-akamai/v9/pkg/meta"
+	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
+)
+
+var (
+	_ datasource.DataSource              = (*hostnameSetDataSource)(nil)
+	_ datasource.DataSourceWithConfigure = (*hostnameSetDataSource)(nil)
+)
+
+type hostnameSetDataSource struct {
+	egClient *client.EdgegridClient
+}
+
+func NewHostnameSetDataSource() datasource.DataSource {
+	return &hostnameSetDataSource{}
+}
+
+func (d *hostnameSetDataSource) Configure(ctx context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+	tflog.Info(ctx, "CONFIGURE DATASOURCE hostname-set")
+
+	if req.ProviderData == nil {
+		return
+	}
+
+	metaConfig, ok := req.ProviderData.(meta.Meta)
+	if !ok {
+		resp.Diagnostics.AddError(
+			"Unexpected Resource Configure Type",
+			fmt.Sprintf("Expected meta.Meta, got: %T. Please report this issue to the provider developers.", req.ProviderData),
+		)
+		return
+	}
+
+	d.egClient = client.New(metaConfig)
+}
+
+func (d *hostnameSetDataSource) Metadata(ctx context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + ProviderNamespace + "hostname_set"
+}
+
+func (d *hostnameSetDataSource) Schema(ctx context.Context, req datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+	resp.Schema = datasource_hostname_set.HostnameSetDataSourceSchema(ctx)
+}
+
+func (d *hostnameSetDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+	tflog.Info(ctx, "READ DATASOURCE hostname-set")
+
+	var workspaceName string
+	var hostnameSetName string
+
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("workspace_name"), &workspaceName)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("hostname_set_name"), &hostnameSetName)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	url := createHostnameSetUrl(d.egClient.Host, workspaceName, hostnameSetName)
+	tflog.Info(ctx, fmt.Sprintf("Configuring url to %s", url))
+
+	httpResp, err := d.egClient.Get(url)
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Unable to execute GET",
+			fmt.Sprintf("Error: %s", err),
+		)
+		return
+	}
+
+	getResponse := handleGetResponse(ctx, httpResp, &resp.State, &resp.Diagnostics)
+	if getResponse == nil {
+		resp.Diagnostics.AddError(
+			"Resource not found",
+			fmt.Sprintf("Error: unable to locate workspace_name=%s hostname_set_name=%s", workspaceName, hostnameSetName),
+		)
+		return
+	}
+
+	skip := []string{"workspace_name", "hostname_set_name"}
+	diags := loadDataIntoState(ctx, getResponse, &resp.State, skip)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	tflog.Info(ctx, fmt.Sprintf("AFTER READ state %v", resp.State))
+}
