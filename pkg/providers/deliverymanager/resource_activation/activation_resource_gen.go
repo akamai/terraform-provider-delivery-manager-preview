@@ -115,8 +115,8 @@ func ActivationResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"type": schema.StringAttribute{
 				Required:            true,
-				Description:         "Specifies the scope or type of the activation.\n",
-				MarkdownDescription: "Specifies the scope or type of the activation.\n",
+				Description:         "Specifies the scope of the activation or deactivation operation.\n",
+				MarkdownDescription: "Specifies the scope of the activation or deactivation operation.\n",
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						"ACTIVATE_ENVIRONMENT",

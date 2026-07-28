@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/common/testutils"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/testutils"
 )
 
 func TestMain(m *testing.M) {

@@ -56,8 +56,8 @@ func EnvironmentVersionResourceSchema(ctx context.Context) schema.Schema {
 						},
 						"namespace": schema.StringAttribute{
 							Required:            true,
-							Description:         "Specifies the type of rule set, which determines where you define it and how you can use it across environments.\n",
-							MarkdownDescription: "Specifies the type of rule set, which determines where you define it and how you can use it across environments.\n",
+							Description:         "Specifies the type of rule or rule set, which determines where you define it and how you can use it across environments.\n",
+							MarkdownDescription: "Specifies the type of rule or rule set, which determines where you define it and how you can use it across environments.\n",
 							Validators: []validator.String{
 								stringvalidator.OneOf(
 									"INLINE_RULES",
@@ -100,13 +100,13 @@ func EnvironmentVersionResourceSchema(ctx context.Context) schema.Schema {
 					Attributes: map[string]schema.Attribute{
 						"variable_name": schema.StringAttribute{
 							Required:            true,
-							Description:         "The name of the variable to override (must match a variable defined in the\nworkspace variable set).\n",
-							MarkdownDescription: "The name of the variable to override (must match a variable defined in the\nworkspace variable set).\n",
+							Description:         "The unique name of the variable to override, matching a variable name defined in the [workspace variable set](ref:get-workspace-variable-set-version).\n",
+							MarkdownDescription: "The unique name of the variable to override, matching a variable name defined in the [workspace variable set](ref:get-workspace-variable-set-version).\n",
 						},
 						"variable_value": schema.StringAttribute{
 							Required:            true,
-							Description:         "The override value to apply for the specified variable in this environment\nversion.\n",
-							MarkdownDescription: "The override value to apply for the specified variable in this environment\nversion.\n",
+							Description:         "The local override value applied to the specified variable within this environment version.\n",
+							MarkdownDescription: "The local override value applied to the specified variable within this environment version.\n",
 						},
 					},
 					CustomType: VariableOverridesType{

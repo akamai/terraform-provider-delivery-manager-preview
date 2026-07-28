@@ -8,7 +8,7 @@ import (
 	"os"
 
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/session"
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
 )
 
 type EdgegridClient struct {

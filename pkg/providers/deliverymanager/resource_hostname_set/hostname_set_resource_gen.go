@@ -4,6 +4,7 @@ package resource_hostname_set
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -35,10 +36,11 @@ func HostnameSetResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"hostname_set_name": schema.StringAttribute{
 				Required:            true,
-				Description:         "Name of the service hostname set that uniquely identifies it within a workspace.\n",
-				MarkdownDescription: "Name of the service hostname set that uniquely identifies it within a workspace.\n",
+				Description:         "Name of the service hostname set that uniquely identifies it within a workspace.",
+				MarkdownDescription: "Name of the service hostname set that uniquely identifies it within a workspace.",
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(255),
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9-]+$"), ""),
 				},
 			},
 			"workspace_name": schema.StringAttribute{

@@ -7,10 +7,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/client"
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/resource_hostname_set_version"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/resource_hostname_set_version"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"

@@ -19,8 +19,8 @@ import (
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/edgegrid"
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/papi"
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/session"
-	"github.com/akamai/terraform-provider-akamai/v9/internal/test"
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/retryablehttp"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/internal/test"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/retryablehttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -354,7 +354,7 @@ func mockSession(t *testing.T, mockServer *httptest.Server) session.Session {
 	config := edgegrid.Config{Host: serverURL.Host}
 
 	meta, err := configureContext(contextConfig{
-		userAgent:      "terraform-provider-akamai",
+		userAgent:      "terraform-provider-delivery-manager",
 		edgegridConfig: &config,
 		ctx:            context.Background(),
 	})

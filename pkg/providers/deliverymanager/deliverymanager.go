@@ -4,7 +4,7 @@
 package deliverymanager
 
 import (
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/registry"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/registry"
 )
 
 func init() {

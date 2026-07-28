@@ -7,15 +7,15 @@ package akamai
 import (
 	"fmt"
 
-	"github.com/akamai/terraform-provider-akamai/v9/version"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/version"
 )
 
 const (
 	// ProviderRegistryPath is the path for the provider in the terraform registry.
 	ProviderRegistryPath = "registry.terraform.io/akamai/delivery-manager"
 
-	// ProviderName is the legacy name of the provider.
-	ProviderName = "terraform-provider-akamai"
+	// ProviderName is the name of the provider.
+	ProviderName = "terraform-provider-delivery-manager"
 )
 
 func userAgent(terraformVersion string) string {

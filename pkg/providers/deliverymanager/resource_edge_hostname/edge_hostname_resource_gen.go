@@ -129,11 +129,6 @@ func EdgeHostnameResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Indicates whether [Edge IP Binding](https://techdocs.akamai.com/edge-ip-binding/docs/welcome-edge-ip-binding) is enabled. Edge IP Binding helps deliver scalable traffic from fixed IP addresses.\n",
 				MarkdownDescription: "Indicates whether [Edge IP Binding](https://techdocs.akamai.com/edge-ip-binding/docs/welcome-edge-ip-binding) is enabled. Edge IP Binding helps deliver scalable traffic from fixed IP addresses.\n",
 			},
-			"is_secure": schema.BoolAttribute{
-				Computed:            true,
-				Description:         "Whether to use the edge hostname with SSL, appending the `edgekey.net` domain.\n",
-				MarkdownDescription: "Whether to use the edge hostname with SSL, appending the `edgekey.net` domain.\n",
-			},
 			"product_id": schema.StringAttribute{
 				Required:            true,
 				Description:         "The product you created the edge hostname for.\n",
@@ -173,16 +168,6 @@ func EdgeHostnameResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "A list of optional configurations that help to optimally map traffic across the Akamai edge network based on your product usage. Each entry overrides the product's default mapping logic to optimize traffic delivery for your specific scenario.\n",
 				MarkdownDescription: "A list of optional configurations that help to optimally map traffic across the Akamai edge network based on your product usage. Each entry overrides the product's default mapping logic to optimize traffic delivery for your specific scenario.\n",
 			},
-			"use_default_map": schema.BoolAttribute{
-				Computed:            true,
-				Description:         "Whether to use the product's default map. A map is a logical partition of edge server capacity that the global load balancer uses to distribute traffic demand. The edge hostname's product, IP version, and security type settings determine the default value.\n",
-				MarkdownDescription: "Whether to use the product's default map. A map is a logical partition of edge server capacity that the global load balancer uses to distribute traffic demand. The edge hostname's product, IP version, and security type settings determine the default value.\n",
-			},
-			"use_default_ttl": schema.BoolAttribute{
-				Computed:            true,
-				Description:         "Whether to use the product's default time to live settings or a custom value.\n",
-				MarkdownDescription: "Whether to use the product's default time to live settings or a custom value.\n",
-			},
 		},
 	}
 }
@@ -194,12 +179,9 @@ type EdgeHostnameModel struct {
 	HttpsServiceBinding    types.String        `tfsdk:"https_service_binding"`
 	IpVersionBehavior      types.String        `tfsdk:"ip_version_behavior"`
 	IsEdgeIpbindingEnabled types.Bool          `tfsdk:"is_edge_ipbinding_enabled"`
-	IsSecure               types.Bool          `tfsdk:"is_secure"`
 	ProductId              types.String        `tfsdk:"product_id"`
 	Ttl                    types.Int64         `tfsdk:"ttl"`
 	UseCases               types.List          `tfsdk:"use_cases"`
-	UseDefaultMap          types.Bool          `tfsdk:"use_default_map"`
-	UseDefaultTtl          types.Bool          `tfsdk:"use_default_ttl"`
 }
 
 var _ basetypes.ObjectTypable = ChinaCdnType{}

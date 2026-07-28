@@ -5,7 +5,7 @@
 package testprovider
 
 import (
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/subprovider"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/subprovider"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"

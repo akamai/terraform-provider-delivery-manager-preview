@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/client"
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/resource_activation"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/resource_activation"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"

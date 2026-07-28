@@ -23,110 +23,6 @@ import (
 func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"default_settings": schema.SingleNestedAttribute{
-				Attributes: map[string]schema.Attribute{
-					"certificate_configuration": schema.SingleNestedAttribute{
-						Attributes: map[string]schema.Attribute{
-							"cert_provisioning_type": schema.StringAttribute{
-								Required:            true,
-								Description:         "Specifies how to verify and manage a domain's identity. Either `CPS_MANAGED` for certificates created with the [Certificate Provisioning System API (CPS)](https://techdocs.akamai.com/cps/reference/api), or `DEFAULT` for automatically created Default Domain Validation (DV) certificates. Note that you can't specify the `DEFAULT` value if your service hostname uses the `akamaized.net` domain suffix.\n",
-								MarkdownDescription: "Specifies how to verify and manage a domain's identity. Either `CPS_MANAGED` for certificates created with the [Certificate Provisioning System API (CPS)](https://techdocs.akamai.com/cps/reference/api), or `DEFAULT` for automatically created Default Domain Validation (DV) certificates. Note that you can't specify the `DEFAULT` value if your service hostname uses the `akamaized.net` domain suffix.\n",
-								Validators: []validator.String{
-									stringvalidator.OneOf(
-										"CPS_MANAGED",
-										"DEFAULT",
-									),
-								},
-							},
-						},
-						CustomType: CertificateConfigurationType{
-							ObjectType: types.ObjectType{
-								AttrTypes: CertificateConfigurationValue{}.AttributeTypes(ctx),
-							},
-						},
-						Required:            true,
-						Description:         "Certificate-related settings for a service hostname set or individual service hostname overrides. Certificates establish an encrypted, trusted connection between the end user and the Akamai edge, ensuring that data remains private and the authenticity of your application or service is guaranteed.\n",
-						MarkdownDescription: "Certificate-related settings for a service hostname set or individual service hostname overrides. Certificates establish an encrypted, trusted connection between the end user and the Akamai edge, ensuring that data remains private and the authenticity of your application or service is guaranteed.\n",
-					},
-					"edge_hostname_configuration": schema.SingleNestedAttribute{
-						Attributes: map[string]schema.Attribute{
-							"edge_hostname": schema.StringAttribute{
-								Optional:            true,
-								Description:         "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
-								MarkdownDescription: "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
-							},
-							"edge_hostname_type": schema.StringAttribute{
-								Required:            true,
-								Description:         "Specifies the edge hostname type to assign to your service hostnames. `PER_HOSTNAME` assigns a new edge hostname to each service hostname separately, `STANDARD` shares a single edge hostname across all service hostnames within a set, and `OTHER` allows you to specify a custom edge hostname.\n",
-								MarkdownDescription: "Specifies the edge hostname type to assign to your service hostnames. `PER_HOSTNAME` assigns a new edge hostname to each service hostname separately, `STANDARD` shares a single edge hostname across all service hostnames within a set, and `OTHER` allows you to specify a custom edge hostname.\n",
-								Validators: []validator.String{
-									stringvalidator.OneOf(
-										"PER_HOSTNAME",
-										"STANDARD",
-										"OTHER",
-									),
-								},
-							},
-							"https_binding": schema.StringAttribute{
-								Optional:            true,
-								Description:         "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
-								MarkdownDescription: "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
-								Validators: []validator.String{
-									stringvalidator.OneOf(
-										"H2_H3",
-										"H2",
-										"H3",
-									),
-								},
-							},
-							"ip_version_behavior": schema.StringAttribute{
-								Optional:            true,
-								Description:         "Controls the IP version behavior for the edge hostname.\n",
-								MarkdownDescription: "Controls the IP version behavior for the edge hostname.\n",
-								Validators: []validator.String{
-									stringvalidator.OneOf(
-										"IPV4",
-										"IPV6",
-										"IPV6_IPV4_DUALSTACK",
-									),
-								},
-							},
-							"suffix": schema.StringAttribute{
-								Optional:            true,
-								Description:         "An Akamai-specific suffix related to a security level for client-to-edge traffic, such as `edgesuite.net` for Standard TLS, or `edgekey.net` for Enhanced TLS.\n",
-								MarkdownDescription: "An Akamai-specific suffix related to a security level for client-to-edge traffic, such as `edgesuite.net` for Standard TLS, or `edgekey.net` for Enhanced TLS.\n",
-							},
-						},
-						CustomType: EdgeHostnameConfigurationType{
-							ObjectType: types.ObjectType{
-								AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
-							},
-						},
-						Required:            true,
-						Description:         "Edge hostname settings for a service hostname set or individual service hostname overrides. An edge hostname is a DNS-based CNAME target that directs end-user traffic to the nearest or most optimal edge server, rather than your origin server.\n",
-						MarkdownDescription: "Edge hostname settings for a service hostname set or individual service hostname overrides. An edge hostname is a DNS-based CNAME target that directs end-user traffic to the nearest or most optimal edge server, rather than your origin server.\n",
-					},
-					"secure_network": schema.StringAttribute{
-						Required:            true,
-						Description:         "Specifies the protection level for your service hostnames. `ENHANCED_TLS` offers high-assurance security for PCI/FedRAMP compliance, supporting custom and older non-SNI clients. `STANDARD_TLS` provides secure, efficient delivery (ISO/SOX compliant) for general content using SNI. Enhanced TLS is mandatory for high-security sites, while Standard TLS suits general web traffic.\n",
-						MarkdownDescription: "Specifies the protection level for your service hostnames. `ENHANCED_TLS` offers high-assurance security for PCI/FedRAMP compliance, supporting custom and older non-SNI clients. `STANDARD_TLS` provides secure, efficient delivery (ISO/SOX compliant) for general content using SNI. Enhanced TLS is mandatory for high-security sites, while Standard TLS suits general web traffic.\n",
-						Validators: []validator.String{
-							stringvalidator.OneOf(
-								"ENHANCED_TLS",
-								"STANDARD_TLS",
-							),
-						},
-					},
-				},
-				CustomType: DefaultSettingsType{
-					ObjectType: types.ObjectType{
-						AttrTypes: DefaultSettingsValue{}.AttributeTypes(ctx),
-					},
-				},
-				Optional:            true,
-				Description:         "Default settings define the edge hostnames, TLS standards, and certificate types for the entire service hostname set. Every service hostname in the collection inherits these shared settings automatically.\n\nYou can also override these defaults for individual service hostnames within the set. This allows you to customize configurations as needed while maintaining a consistent baseline across your service hostnames.\n",
-				MarkdownDescription: "Default settings define the edge hostnames, TLS standards, and certificate types for the entire service hostname set. Every service hostname in the collection inherits these shared settings automatically.\n\nYou can also override these defaults for individual service hostnames within the set. This allows you to customize configurations as needed while maintaining a consistent baseline across your service hostnames.\n",
-			},
 			"hostname_set_name": schema.StringAttribute{
 				Optional:            true,
 				Description:         "Name of the hostname set, unique within a workspace.\n",
@@ -191,8 +87,8 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 								},
 								"ip_version_behavior": schema.StringAttribute{
 									Optional:            true,
-									Description:         "Controls the IP version behavior for the edge hostname.\n",
-									MarkdownDescription: "Controls the IP version behavior for the edge hostname.\n",
+									Description:         "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
+									MarkdownDescription: "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
 									Validators: []validator.String{
 										stringvalidator.OneOf(
 											"IPV4",
@@ -246,6 +142,110 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 					listvalidator.SizeAtLeast(1),
 				},
 			},
+			"shared_settings": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"certificate_configuration": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"cert_provisioning_type": schema.StringAttribute{
+								Required:            true,
+								Description:         "Specifies how to verify and manage a domain's identity. Either `CPS_MANAGED` for certificates created with the [Certificate Provisioning System API (CPS)](https://techdocs.akamai.com/cps/reference/api), or `DEFAULT` for automatically created Default Domain Validation (DV) certificates. Note that you can't specify the `DEFAULT` value if your service hostname uses the `akamaized.net` domain suffix.\n",
+								MarkdownDescription: "Specifies how to verify and manage a domain's identity. Either `CPS_MANAGED` for certificates created with the [Certificate Provisioning System API (CPS)](https://techdocs.akamai.com/cps/reference/api), or `DEFAULT` for automatically created Default Domain Validation (DV) certificates. Note that you can't specify the `DEFAULT` value if your service hostname uses the `akamaized.net` domain suffix.\n",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"CPS_MANAGED",
+										"DEFAULT",
+									),
+								},
+							},
+						},
+						CustomType: CertificateConfigurationType{
+							ObjectType: types.ObjectType{
+								AttrTypes: CertificateConfigurationValue{}.AttributeTypes(ctx),
+							},
+						},
+						Required:            true,
+						Description:         "Certificate-related settings for a service hostname set or individual service hostname overrides. Certificates establish an encrypted, trusted connection between the end user and the Akamai edge, ensuring that data remains private and the authenticity of your application or service is guaranteed.\n",
+						MarkdownDescription: "Certificate-related settings for a service hostname set or individual service hostname overrides. Certificates establish an encrypted, trusted connection between the end user and the Akamai edge, ensuring that data remains private and the authenticity of your application or service is guaranteed.\n",
+					},
+					"edge_hostname_configuration": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"edge_hostname": schema.StringAttribute{
+								Optional:            true,
+								Description:         "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
+								MarkdownDescription: "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
+							},
+							"edge_hostname_type": schema.StringAttribute{
+								Required:            true,
+								Description:         "Specifies the edge hostname type to assign to your service hostnames. `PER_HOSTNAME` assigns a new edge hostname to each service hostname separately, `STANDARD` shares a single edge hostname across all service hostnames within a set, and `OTHER` allows you to specify a custom edge hostname.\n",
+								MarkdownDescription: "Specifies the edge hostname type to assign to your service hostnames. `PER_HOSTNAME` assigns a new edge hostname to each service hostname separately, `STANDARD` shares a single edge hostname across all service hostnames within a set, and `OTHER` allows you to specify a custom edge hostname.\n",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"PER_HOSTNAME",
+										"STANDARD",
+										"OTHER",
+									),
+								},
+							},
+							"https_binding": schema.StringAttribute{
+								Optional:            true,
+								Description:         "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
+								MarkdownDescription: "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"H2_H3",
+										"H2",
+										"H3",
+									),
+								},
+							},
+							"ip_version_behavior": schema.StringAttribute{
+								Optional:            true,
+								Description:         "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
+								MarkdownDescription: "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"IPV4",
+										"IPV6",
+										"IPV6_IPV4_DUALSTACK",
+									),
+								},
+							},
+							"suffix": schema.StringAttribute{
+								Optional:            true,
+								Description:         "An Akamai-specific suffix related to a security level for client-to-edge traffic, such as `edgesuite.net` for Standard TLS, or `edgekey.net` for Enhanced TLS.\n",
+								MarkdownDescription: "An Akamai-specific suffix related to a security level for client-to-edge traffic, such as `edgesuite.net` for Standard TLS, or `edgekey.net` for Enhanced TLS.\n",
+							},
+						},
+						CustomType: EdgeHostnameConfigurationType{
+							ObjectType: types.ObjectType{
+								AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
+							},
+						},
+						Required:            true,
+						Description:         "Edge hostname settings for a service hostname set or individual service hostname overrides. An edge hostname is a DNS-based CNAME target that directs end-user traffic to the nearest or most optimal edge server, rather than your origin server.\n",
+						MarkdownDescription: "Edge hostname settings for a service hostname set or individual service hostname overrides. An edge hostname is a DNS-based CNAME target that directs end-user traffic to the nearest or most optimal edge server, rather than your origin server.\n",
+					},
+					"secure_network": schema.StringAttribute{
+						Required:            true,
+						Description:         "Specifies the protection level for your service hostnames. `ENHANCED_TLS` offers high-assurance security for PCI/FedRAMP compliance, supporting custom and older non-SNI clients. `STANDARD_TLS` provides secure, efficient delivery (ISO/SOX compliant) for general content using SNI. Enhanced TLS is mandatory for high-security sites, while Standard TLS suits general web traffic.\n",
+						MarkdownDescription: "Specifies the protection level for your service hostnames. `ENHANCED_TLS` offers high-assurance security for PCI/FedRAMP compliance, supporting custom and older non-SNI clients. `STANDARD_TLS` provides secure, efficient delivery (ISO/SOX compliant) for general content using SNI. Enhanced TLS is mandatory for high-security sites, while Standard TLS suits general web traffic.\n",
+						Validators: []validator.String{
+							stringvalidator.OneOf(
+								"ENHANCED_TLS",
+								"STANDARD_TLS",
+							),
+						},
+					},
+				},
+				CustomType: SharedSettingsType{
+					ObjectType: types.ObjectType{
+						AttrTypes: SharedSettingsValue{}.AttributeTypes(ctx),
+					},
+				},
+				Optional:            true,
+				Description:         "Shared settings define the edge hostnames, TLS standards, and certificate types for the entire service hostname set. Every service hostname in the collection inherits these shared settings automatically.\n\nYou can also override these defaults for individual service hostnames within the set. This allows you to customize configurations as needed while maintaining a consistent baseline across your service hostnames.\n",
+				MarkdownDescription: "Shared settings define the edge hostnames, TLS standards, and certificate types for the entire service hostname set. Every service hostname in the collection inherits these shared settings automatically.\n\nYou can also override these defaults for individual service hostnames within the set. This allows you to customize configurations as needed while maintaining a consistent baseline across your service hostnames.\n",
+			},
 			"target_dev_test_environments": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
@@ -260,8 +260,8 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 			"validate_hostnames": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Whether the response should include hostname validation errors and warnings.\n",
-				MarkdownDescription: "Whether the response should include hostname validation errors and warnings.\n",
+				Description:         "Whether the response should include validation errors and warnings for service hostnames.\n",
+				MarkdownDescription: "Whether the response should include validation errors and warnings for service hostnames.\n",
 				Default:             booldefault.StaticBool(false),
 			},
 			"validation_results": schema.SingleNestedAttribute{
@@ -369,9 +369,9 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 }
 
 type HostnameSetVersionModel struct {
-	DefaultSettings           DefaultSettingsValue   `tfsdk:"default_settings"`
 	HostnameSetName           types.String           `tfsdk:"hostname_set_name"`
 	Hostnames                 types.List             `tfsdk:"hostnames"`
+	SharedSettings            SharedSettingsValue    `tfsdk:"shared_settings"`
 	TargetDevTestEnvironments types.List             `tfsdk:"target_dev_test_environments"`
 	TargetEnvironment         types.String           `tfsdk:"target_environment"`
 	ValidateHostnames         types.Bool             `tfsdk:"validate_hostnames"`
@@ -380,14 +380,14 @@ type HostnameSetVersionModel struct {
 	WorkspaceName             types.String           `tfsdk:"workspace_name"`
 }
 
-var _ basetypes.ObjectTypable = DefaultSettingsType{}
+var _ basetypes.ObjectTypable = HostnamesType{}
 
-type DefaultSettingsType struct {
+type HostnamesType struct {
 	basetypes.ObjectType
 }
 
-func (t DefaultSettingsType) Equal(o attr.Type) bool {
-	other, ok := o.(DefaultSettingsType)
+func (t HostnamesType) Equal(o attr.Type) bool {
+	other, ok := o.(HostnamesType)
 
 	if !ok {
 		return false
@@ -396,11 +396,11 @@ func (t DefaultSettingsType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t DefaultSettingsType) String() string {
-	return "DefaultSettingsType"
+func (t HostnamesType) String() string {
+	return "HostnamesType"
 }
 
-func (t DefaultSettingsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t HostnamesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -441,6 +441,24 @@ func (t DefaultSettingsType) ValueFromObject(ctx context.Context, in basetypes.O
 			fmt.Sprintf(`edge_hostname_configuration expected to be basetypes.ObjectValue, was: %T`, edgeHostnameConfigurationAttribute))
 	}
 
+	hostnameAttribute, ok := attributes["hostname"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hostname is missing from object`)
+
+		return nil, diags
+	}
+
+	hostnameVal, ok := hostnameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hostname expected to be basetypes.StringValue, was: %T`, hostnameAttribute))
+	}
+
 	secureNetworkAttribute, ok := attributes["secure_network"]
 
 	if !ok {
@@ -463,27 +481,28 @@ func (t DefaultSettingsType) ValueFromObject(ctx context.Context, in basetypes.O
 		return nil, diags
 	}
 
-	return DefaultSettingsValue{
+	return HostnamesValue{
 		CertificateConfiguration:  certificateConfigurationVal,
 		EdgeHostnameConfiguration: edgeHostnameConfigurationVal,
+		Hostname:                  hostnameVal,
 		SecureNetwork:             secureNetworkVal,
 		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
-func NewDefaultSettingsValueNull() DefaultSettingsValue {
-	return DefaultSettingsValue{
+func NewHostnamesValueNull() HostnamesValue {
+	return HostnamesValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewDefaultSettingsValueUnknown() DefaultSettingsValue {
-	return DefaultSettingsValue{
+func NewHostnamesValueUnknown() HostnamesValue {
+	return HostnamesValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (DefaultSettingsValue, diag.Diagnostics) {
+func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (HostnamesValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -494,11 +513,11 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 
 		if !ok {
 			diags.AddError(
-				"Missing DefaultSettingsValue Attribute Value",
-				"While creating a DefaultSettingsValue value, a missing attribute value was detected. "+
-					"A DefaultSettingsValue must contain values for all attributes, even if null or unknown. "+
+				"Missing HostnamesValue Attribute Value",
+				"While creating a HostnamesValue value, a missing attribute value was detected. "+
+					"A HostnamesValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("DefaultSettingsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("HostnamesValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -506,12 +525,12 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid DefaultSettingsValue Attribute Type",
-				"While creating a DefaultSettingsValue value, an invalid attribute value was detected. "+
-					"A DefaultSettingsValue must use a matching attribute type for the value. "+
+				"Invalid HostnamesValue Attribute Type",
+				"While creating a HostnamesValue value, an invalid attribute value was detected. "+
+					"A HostnamesValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("DefaultSettingsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("DefaultSettingsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("HostnamesValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("HostnamesValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -521,17 +540,17 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 
 		if !ok {
 			diags.AddError(
-				"Extra DefaultSettingsValue Attribute Value",
-				"While creating a DefaultSettingsValue value, an extra attribute value was detected. "+
-					"A DefaultSettingsValue must not contain values beyond the expected attribute types. "+
+				"Extra HostnamesValue Attribute Value",
+				"While creating a HostnamesValue value, an extra attribute value was detected. "+
+					"A HostnamesValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra DefaultSettingsValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra HostnamesValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewDefaultSettingsValueUnknown(), diags
+		return NewHostnamesValueUnknown(), diags
 	}
 
 	certificateConfigurationAttribute, ok := attributes["certificate_configuration"]
@@ -541,7 +560,7 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 			"Attribute Missing",
 			`certificate_configuration is missing from object`)
 
-		return NewDefaultSettingsValueUnknown(), diags
+		return NewHostnamesValueUnknown(), diags
 	}
 
 	certificateConfigurationVal, ok := certificateConfigurationAttribute.(basetypes.ObjectValue)
@@ -559,7 +578,7 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 			"Attribute Missing",
 			`edge_hostname_configuration is missing from object`)
 
-		return NewDefaultSettingsValueUnknown(), diags
+		return NewHostnamesValueUnknown(), diags
 	}
 
 	edgeHostnameConfigurationVal, ok := edgeHostnameConfigurationAttribute.(basetypes.ObjectValue)
@@ -570,6 +589,24 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 			fmt.Sprintf(`edge_hostname_configuration expected to be basetypes.ObjectValue, was: %T`, edgeHostnameConfigurationAttribute))
 	}
 
+	hostnameAttribute, ok := attributes["hostname"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hostname is missing from object`)
+
+		return NewHostnamesValueUnknown(), diags
+	}
+
+	hostnameVal, ok := hostnameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hostname expected to be basetypes.StringValue, was: %T`, hostnameAttribute))
+	}
+
 	secureNetworkAttribute, ok := attributes["secure_network"]
 
 	if !ok {
@@ -577,7 +614,7 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 			"Attribute Missing",
 			`secure_network is missing from object`)
 
-		return NewDefaultSettingsValueUnknown(), diags
+		return NewHostnamesValueUnknown(), diags
 	}
 
 	secureNetworkVal, ok := secureNetworkAttribute.(basetypes.StringValue)
@@ -589,19 +626,20 @@ func NewDefaultSettingsValue(attributeTypes map[string]attr.Type, attributes map
 	}
 
 	if diags.HasError() {
-		return NewDefaultSettingsValueUnknown(), diags
+		return NewHostnamesValueUnknown(), diags
 	}
 
-	return DefaultSettingsValue{
+	return HostnamesValue{
 		CertificateConfiguration:  certificateConfigurationVal,
 		EdgeHostnameConfiguration: edgeHostnameConfigurationVal,
+		Hostname:                  hostnameVal,
 		SecureNetwork:             secureNetworkVal,
 		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
-func NewDefaultSettingsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) DefaultSettingsValue {
-	object, diags := NewDefaultSettingsValue(attributeTypes, attributes)
+func NewHostnamesValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) HostnamesValue {
+	object, diags := NewHostnamesValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -615,15 +653,15 @@ func NewDefaultSettingsValueMust(attributeTypes map[string]attr.Type, attributes
 				diagnostic.Detail()))
 		}
 
-		panic("NewDefaultSettingsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewHostnamesValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t DefaultSettingsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t HostnamesType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewDefaultSettingsValueNull(), nil
+		return NewHostnamesValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -631,11 +669,11 @@ func (t DefaultSettingsType) ValueFromTerraform(ctx context.Context, in tftypes.
 	}
 
 	if !in.IsKnown() {
-		return NewDefaultSettingsValueUnknown(), nil
+		return NewHostnamesValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewDefaultSettingsValueNull(), nil
+		return NewHostnamesValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -658,24 +696,25 @@ func (t DefaultSettingsType) ValueFromTerraform(ctx context.Context, in tftypes.
 		attributes[k] = a
 	}
 
-	return NewDefaultSettingsValueMust(DefaultSettingsValue{}.AttributeTypes(ctx), attributes), nil
+	return NewHostnamesValueMust(HostnamesValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t DefaultSettingsType) ValueType(ctx context.Context) attr.Value {
-	return DefaultSettingsValue{}
+func (t HostnamesType) ValueType(ctx context.Context) attr.Value {
+	return HostnamesValue{}
 }
 
-var _ basetypes.ObjectValuable = DefaultSettingsValue{}
+var _ basetypes.ObjectValuable = HostnamesValue{}
 
-type DefaultSettingsValue struct {
+type HostnamesValue struct {
 	CertificateConfiguration  basetypes.ObjectValue `tfsdk:"certificate_configuration"`
 	EdgeHostnameConfiguration basetypes.ObjectValue `tfsdk:"edge_hostname_configuration"`
+	Hostname                  basetypes.StringValue `tfsdk:"hostname"`
 	SecureNetwork             basetypes.StringValue `tfsdk:"secure_network"`
 	state                     attr.ValueState
 }
 
-func (v DefaultSettingsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
+func (v HostnamesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
 	var err error
@@ -686,13 +725,14 @@ func (v DefaultSettingsValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 	attrTypes["edge_hostname_configuration"] = basetypes.ObjectType{
 		AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["hostname"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["secure_network"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
+		vals := make(map[string]tftypes.Value, 4)
 
 		val, err = v.CertificateConfiguration.ToTerraformValue(ctx)
 
@@ -709,6 +749,14 @@ func (v DefaultSettingsValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 		}
 
 		vals["edge_hostname_configuration"] = val
+
+		val, err = v.Hostname.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["hostname"] = val
 
 		val, err = v.SecureNetwork.ToTerraformValue(ctx)
 
@@ -732,19 +780,19 @@ func (v DefaultSettingsValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 	}
 }
 
-func (v DefaultSettingsValue) IsNull() bool {
+func (v HostnamesValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v DefaultSettingsValue) IsUnknown() bool {
+func (v HostnamesValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v DefaultSettingsValue) String() string {
-	return "DefaultSettingsValue"
+func (v HostnamesValue) String() string {
+	return "HostnamesValue"
 }
 
-func (v DefaultSettingsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v HostnamesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var certificateConfiguration basetypes.ObjectValue
@@ -796,6 +844,7 @@ func (v DefaultSettingsValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 		"edge_hostname_configuration": basetypes.ObjectType{
 			AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
 		},
+		"hostname":       basetypes.StringType{},
 		"secure_network": basetypes.StringType{},
 	}
 
@@ -812,14 +861,15 @@ func (v DefaultSettingsValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 		map[string]attr.Value{
 			"certificate_configuration":   certificateConfiguration,
 			"edge_hostname_configuration": edgeHostnameConfiguration,
+			"hostname":                    v.Hostname,
 			"secure_network":              v.SecureNetwork,
 		})
 
 	return objVal, diags
 }
 
-func (v DefaultSettingsValue) Equal(o attr.Value) bool {
-	other, ok := o.(DefaultSettingsValue)
+func (v HostnamesValue) Equal(o attr.Value) bool {
+	other, ok := o.(HostnamesValue)
 
 	if !ok {
 		return false
@@ -841,6 +891,10 @@ func (v DefaultSettingsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.Hostname.Equal(other.Hostname) {
+		return false
+	}
+
 	if !v.SecureNetwork.Equal(other.SecureNetwork) {
 		return false
 	}
@@ -848,15 +902,15 @@ func (v DefaultSettingsValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v DefaultSettingsValue) Type(ctx context.Context) attr.Type {
-	return DefaultSettingsType{
+func (v HostnamesValue) Type(ctx context.Context) attr.Type {
+	return HostnamesType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v DefaultSettingsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v HostnamesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"certificate_configuration": basetypes.ObjectType{
 			AttrTypes: CertificateConfigurationValue{}.AttributeTypes(ctx),
@@ -864,6 +918,7 @@ func (v DefaultSettingsValue) AttributeTypes(ctx context.Context) map[string]att
 		"edge_hostname_configuration": basetypes.ObjectType{
 			AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
 		},
+		"hostname":       basetypes.StringType{},
 		"secure_network": basetypes.StringType{},
 	}
 }
@@ -1736,14 +1791,14 @@ func (v EdgeHostnameConfigurationValue) AttributeTypes(ctx context.Context) map[
 	}
 }
 
-var _ basetypes.ObjectTypable = HostnamesType{}
+var _ basetypes.ObjectTypable = SharedSettingsType{}
 
-type HostnamesType struct {
+type SharedSettingsType struct {
 	basetypes.ObjectType
 }
 
-func (t HostnamesType) Equal(o attr.Type) bool {
-	other, ok := o.(HostnamesType)
+func (t SharedSettingsType) Equal(o attr.Type) bool {
+	other, ok := o.(SharedSettingsType)
 
 	if !ok {
 		return false
@@ -1752,11 +1807,11 @@ func (t HostnamesType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t HostnamesType) String() string {
-	return "HostnamesType"
+func (t SharedSettingsType) String() string {
+	return "SharedSettingsType"
 }
 
-func (t HostnamesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t SharedSettingsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -1797,24 +1852,6 @@ func (t HostnamesType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 			fmt.Sprintf(`edge_hostname_configuration expected to be basetypes.ObjectValue, was: %T`, edgeHostnameConfigurationAttribute))
 	}
 
-	hostnameAttribute, ok := attributes["hostname"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`hostname is missing from object`)
-
-		return nil, diags
-	}
-
-	hostnameVal, ok := hostnameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`hostname expected to be basetypes.StringValue, was: %T`, hostnameAttribute))
-	}
-
 	secureNetworkAttribute, ok := attributes["secure_network"]
 
 	if !ok {
@@ -1837,28 +1874,27 @@ func (t HostnamesType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 		return nil, diags
 	}
 
-	return HostnamesValue{
+	return SharedSettingsValue{
 		CertificateConfiguration:  certificateConfigurationVal,
 		EdgeHostnameConfiguration: edgeHostnameConfigurationVal,
-		Hostname:                  hostnameVal,
 		SecureNetwork:             secureNetworkVal,
 		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
-func NewHostnamesValueNull() HostnamesValue {
-	return HostnamesValue{
+func NewSharedSettingsValueNull() SharedSettingsValue {
+	return SharedSettingsValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewHostnamesValueUnknown() HostnamesValue {
-	return HostnamesValue{
+func NewSharedSettingsValueUnknown() SharedSettingsValue {
+	return SharedSettingsValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (HostnamesValue, diag.Diagnostics) {
+func NewSharedSettingsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SharedSettingsValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -1869,11 +1905,11 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 
 		if !ok {
 			diags.AddError(
-				"Missing HostnamesValue Attribute Value",
-				"While creating a HostnamesValue value, a missing attribute value was detected. "+
-					"A HostnamesValue must contain values for all attributes, even if null or unknown. "+
+				"Missing SharedSettingsValue Attribute Value",
+				"While creating a SharedSettingsValue value, a missing attribute value was detected. "+
+					"A SharedSettingsValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("HostnamesValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("SharedSettingsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -1881,12 +1917,12 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid HostnamesValue Attribute Type",
-				"While creating a HostnamesValue value, an invalid attribute value was detected. "+
-					"A HostnamesValue must use a matching attribute type for the value. "+
+				"Invalid SharedSettingsValue Attribute Type",
+				"While creating a SharedSettingsValue value, an invalid attribute value was detected. "+
+					"A SharedSettingsValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("HostnamesValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("HostnamesValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("SharedSettingsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("SharedSettingsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -1896,17 +1932,17 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 
 		if !ok {
 			diags.AddError(
-				"Extra HostnamesValue Attribute Value",
-				"While creating a HostnamesValue value, an extra attribute value was detected. "+
-					"A HostnamesValue must not contain values beyond the expected attribute types. "+
+				"Extra SharedSettingsValue Attribute Value",
+				"While creating a SharedSettingsValue value, an extra attribute value was detected. "+
+					"A SharedSettingsValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra HostnamesValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra SharedSettingsValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewHostnamesValueUnknown(), diags
+		return NewSharedSettingsValueUnknown(), diags
 	}
 
 	certificateConfigurationAttribute, ok := attributes["certificate_configuration"]
@@ -1916,7 +1952,7 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 			"Attribute Missing",
 			`certificate_configuration is missing from object`)
 
-		return NewHostnamesValueUnknown(), diags
+		return NewSharedSettingsValueUnknown(), diags
 	}
 
 	certificateConfigurationVal, ok := certificateConfigurationAttribute.(basetypes.ObjectValue)
@@ -1934,7 +1970,7 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 			"Attribute Missing",
 			`edge_hostname_configuration is missing from object`)
 
-		return NewHostnamesValueUnknown(), diags
+		return NewSharedSettingsValueUnknown(), diags
 	}
 
 	edgeHostnameConfigurationVal, ok := edgeHostnameConfigurationAttribute.(basetypes.ObjectValue)
@@ -1945,24 +1981,6 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 			fmt.Sprintf(`edge_hostname_configuration expected to be basetypes.ObjectValue, was: %T`, edgeHostnameConfigurationAttribute))
 	}
 
-	hostnameAttribute, ok := attributes["hostname"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`hostname is missing from object`)
-
-		return NewHostnamesValueUnknown(), diags
-	}
-
-	hostnameVal, ok := hostnameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`hostname expected to be basetypes.StringValue, was: %T`, hostnameAttribute))
-	}
-
 	secureNetworkAttribute, ok := attributes["secure_network"]
 
 	if !ok {
@@ -1970,7 +1988,7 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 			"Attribute Missing",
 			`secure_network is missing from object`)
 
-		return NewHostnamesValueUnknown(), diags
+		return NewSharedSettingsValueUnknown(), diags
 	}
 
 	secureNetworkVal, ok := secureNetworkAttribute.(basetypes.StringValue)
@@ -1982,20 +2000,19 @@ func NewHostnamesValue(attributeTypes map[string]attr.Type, attributes map[strin
 	}
 
 	if diags.HasError() {
-		return NewHostnamesValueUnknown(), diags
+		return NewSharedSettingsValueUnknown(), diags
 	}
 
-	return HostnamesValue{
+	return SharedSettingsValue{
 		CertificateConfiguration:  certificateConfigurationVal,
 		EdgeHostnameConfiguration: edgeHostnameConfigurationVal,
-		Hostname:                  hostnameVal,
 		SecureNetwork:             secureNetworkVal,
 		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
-func NewHostnamesValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) HostnamesValue {
-	object, diags := NewHostnamesValue(attributeTypes, attributes)
+func NewSharedSettingsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SharedSettingsValue {
+	object, diags := NewSharedSettingsValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -2009,15 +2026,15 @@ func NewHostnamesValueMust(attributeTypes map[string]attr.Type, attributes map[s
 				diagnostic.Detail()))
 		}
 
-		panic("NewHostnamesValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewSharedSettingsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t HostnamesType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t SharedSettingsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewHostnamesValueNull(), nil
+		return NewSharedSettingsValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -2025,11 +2042,11 @@ func (t HostnamesType) ValueFromTerraform(ctx context.Context, in tftypes.Value)
 	}
 
 	if !in.IsKnown() {
-		return NewHostnamesValueUnknown(), nil
+		return NewSharedSettingsValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewHostnamesValueNull(), nil
+		return NewSharedSettingsValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -2052,25 +2069,24 @@ func (t HostnamesType) ValueFromTerraform(ctx context.Context, in tftypes.Value)
 		attributes[k] = a
 	}
 
-	return NewHostnamesValueMust(HostnamesValue{}.AttributeTypes(ctx), attributes), nil
+	return NewSharedSettingsValueMust(SharedSettingsValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t HostnamesType) ValueType(ctx context.Context) attr.Value {
-	return HostnamesValue{}
+func (t SharedSettingsType) ValueType(ctx context.Context) attr.Value {
+	return SharedSettingsValue{}
 }
 
-var _ basetypes.ObjectValuable = HostnamesValue{}
+var _ basetypes.ObjectValuable = SharedSettingsValue{}
 
-type HostnamesValue struct {
+type SharedSettingsValue struct {
 	CertificateConfiguration  basetypes.ObjectValue `tfsdk:"certificate_configuration"`
 	EdgeHostnameConfiguration basetypes.ObjectValue `tfsdk:"edge_hostname_configuration"`
-	Hostname                  basetypes.StringValue `tfsdk:"hostname"`
 	SecureNetwork             basetypes.StringValue `tfsdk:"secure_network"`
 	state                     attr.ValueState
 }
 
-func (v HostnamesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
+func (v SharedSettingsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
@@ -2081,14 +2097,13 @@ func (v HostnamesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	attrTypes["edge_hostname_configuration"] = basetypes.ObjectType{
 		AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["hostname"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["secure_network"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.CertificateConfiguration.ToTerraformValue(ctx)
 
@@ -2105,14 +2120,6 @@ func (v HostnamesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 		}
 
 		vals["edge_hostname_configuration"] = val
-
-		val, err = v.Hostname.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["hostname"] = val
 
 		val, err = v.SecureNetwork.ToTerraformValue(ctx)
 
@@ -2136,19 +2143,19 @@ func (v HostnamesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	}
 }
 
-func (v HostnamesValue) IsNull() bool {
+func (v SharedSettingsValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v HostnamesValue) IsUnknown() bool {
+func (v SharedSettingsValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v HostnamesValue) String() string {
-	return "HostnamesValue"
+func (v SharedSettingsValue) String() string {
+	return "SharedSettingsValue"
 }
 
-func (v HostnamesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v SharedSettingsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var certificateConfiguration basetypes.ObjectValue
@@ -2200,7 +2207,6 @@ func (v HostnamesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		"edge_hostname_configuration": basetypes.ObjectType{
 			AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
 		},
-		"hostname":       basetypes.StringType{},
 		"secure_network": basetypes.StringType{},
 	}
 
@@ -2217,15 +2223,14 @@ func (v HostnamesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		map[string]attr.Value{
 			"certificate_configuration":   certificateConfiguration,
 			"edge_hostname_configuration": edgeHostnameConfiguration,
-			"hostname":                    v.Hostname,
 			"secure_network":              v.SecureNetwork,
 		})
 
 	return objVal, diags
 }
 
-func (v HostnamesValue) Equal(o attr.Value) bool {
-	other, ok := o.(HostnamesValue)
+func (v SharedSettingsValue) Equal(o attr.Value) bool {
+	other, ok := o.(SharedSettingsValue)
 
 	if !ok {
 		return false
@@ -2247,10 +2252,6 @@ func (v HostnamesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.Hostname.Equal(other.Hostname) {
-		return false
-	}
-
 	if !v.SecureNetwork.Equal(other.SecureNetwork) {
 		return false
 	}
@@ -2258,15 +2259,15 @@ func (v HostnamesValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v HostnamesValue) Type(ctx context.Context) attr.Type {
-	return HostnamesType{
+func (v SharedSettingsValue) Type(ctx context.Context) attr.Type {
+	return SharedSettingsType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v HostnamesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v SharedSettingsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"certificate_configuration": basetypes.ObjectType{
 			AttrTypes: CertificateConfigurationValue{}.AttributeTypes(ctx),
@@ -2274,7 +2275,6 @@ func (v HostnamesValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 		"edge_hostname_configuration": basetypes.ObjectType{
 			AttrTypes: EdgeHostnameConfigurationValue{}.AttributeTypes(ctx),
 		},
-		"hostname":       basetypes.StringType{},
 		"secure_network": basetypes.StringType{},
 	}
 }

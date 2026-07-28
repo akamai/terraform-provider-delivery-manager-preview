@@ -6,5 +6,5 @@ package providers
 
 import (
 	// This is where providers are imported, so they can register themselves
-	_ "github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager"
+	_ "github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager"
 )

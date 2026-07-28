@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/client"
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/providers/deliverymanager/resource_edge_hostname"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/resource_edge_hostname"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"

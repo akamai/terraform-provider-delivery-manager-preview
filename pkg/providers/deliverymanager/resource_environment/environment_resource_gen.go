@@ -5,6 +5,7 @@ package resource_environment
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -49,10 +50,11 @@ func EnvironmentResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"environment_name": schema.StringAttribute{
 				Required:            true,
-				Description:         "Name of the environment that uniquely identifies it within a workspace.\n",
-				MarkdownDescription: "Name of the environment that uniquely identifies it within a workspace.\n",
+				Description:         "Name of the environment that uniquely identifies it within a workspace.",
+				MarkdownDescription: "Name of the environment that uniquely identifies it within a workspace.",
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(255),
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9-]+$"), ""),
 				},
 			},
 			"profile": schema.SingleNestedAttribute{

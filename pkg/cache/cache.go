@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/akamai/terraform-provider-akamai/v9/pkg/log"
+	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/log"
 	"github.com/allegro/bigcache/v2"
 )
 

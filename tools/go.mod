@@ -1,4 +1,4 @@
-module github.com/akamai/terraform-provider-akamai/tools
+module github.com/akamai/terraform-provider-delivery-manager-beta/tools
 
 go 1.25.8
 
