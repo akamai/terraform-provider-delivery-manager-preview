@@ -4,7 +4,7 @@ PKG_NAME = delivery-manager
 GOIMPORTS_VERSION = v0.24.0
 
 # Local provider install parameters
-version = 1.0.0
+version = 1.0.1
 registry_name = registry.terraform.io
 namespace = akamai
 bin_name = terraform-provider-delivery-manager
@@ -20,8 +20,13 @@ GOMODTIDY = $(GOCMD) mod tidy
 M = $(shell echo ">")
 TFLINT = $(BIN)/tflint
 $(BIN)/tflint: $(BIN) ; $(info $(M) Installing tflint...)
-	@export TFLINT_INSTALL_PATH=$(BIN); \
-	curl -sSfL https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh  | bash
+	@TFLINT_OS=$$(go env GOOS); \
+	TFLINT_ARCH=$$(go env GOARCH); \
+	TFLINT_VERSION=$$(curl -sSfL https://api.github.com/repos/terraform-linters/tflint/releases/latest | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4); \
+	curl -sSfL -o /tmp/tflint.zip "https://github.com/terraform-linters/tflint/releases/download/$${TFLINT_VERSION}/tflint_$${TFLINT_OS}_$${TFLINT_ARCH}.zip"; \
+	unzip -o -d $(BIN) /tmp/tflint.zip; \
+	chmod +x $(BIN)/tflint; \
+	rm -f /tmp/tflint.zip
 
 $(BIN):
 	@mkdir -p $@
@@ -46,6 +51,11 @@ install: build
 build:
 	mkdir -p $(build_dir)
 	$(GOBUILD) -o $(build_dir)/$(bin_name)
+
+.PHONY: dist-build
+dist-build:
+	mkdir -p dist
+	$(GOBUILD) -o dist/$(bin_name)
 
 .PHONY: tidy
 tidy: ; $(info $(M) Running go mod tidy...) @

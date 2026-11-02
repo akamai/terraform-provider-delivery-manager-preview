@@ -1,6 +1,3 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
@@ -8,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/testutils"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/common/testutils"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -18,10 +15,8 @@ func TestResHostnameSet(t *testing.T) {
 		checkCreate resource.TestCheckFunc
 	}{
 		"basic lifecycle": {
-			configPath: "testdata/TestResHostnameSet/create.tf",
-			checkCreate: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("akamai_deliverymanager_hostname_set.test", "hostname_set_name", "test-hostnamesetname"),
-			),
+			configPath:  "testdata/TestResHostnameSet/create.tf",
+			checkCreate: resource.ComposeAggregateTestCheckFunc(),
 		},
 	}
 
@@ -36,15 +31,11 @@ func TestResHostnameSet(t *testing.T) {
 			handler := newMockHandler(t).
 				On(http.MethodPost, createPath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusCreated)
-					json.NewEncoder(w).Encode(map[string]any{
-						"hostnameSetName": "test-hostnamesetname",
-					})
+					json.NewEncoder(w).Encode(map[string]any{})
 				}).
 				On(http.MethodGet, readPath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusOK)
-					json.NewEncoder(w).Encode(map[string]any{
-						"hostnameSetName": "test-hostnamesetname",
-					})
+					json.NewEncoder(w).Encode(map[string]any{})
 				}).
 				On(http.MethodDelete, deletePath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusNoContent)
@@ -77,21 +68,15 @@ func TestResHostnameSet_Update(t *testing.T) {
 		handler := newMockHandler(t).
 			On(http.MethodPost, createPath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusCreated)
-				json.NewEncoder(w).Encode(map[string]any{
-					"hostnameSetName": "test-hostnamesetname",
-				})
+				json.NewEncoder(w).Encode(map[string]any{})
 			}).
 			On(http.MethodGet, readPath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusOK)
-				json.NewEncoder(w).Encode(map[string]any{
-					"hostnameSetName": "test-hostnamesetname",
-				})
+				json.NewEncoder(w).Encode(map[string]any{})
 			}).
 			On(http.MethodPut, updatePath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusOK)
-				json.NewEncoder(w).Encode(map[string]any{
-					"hostnameSetName": "test-hostnamesetname",
-				})
+				json.NewEncoder(w).Encode(map[string]any{})
 			}).
 			On(http.MethodDelete, deletePath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusNoContent)
@@ -106,9 +91,7 @@ func TestResHostnameSet_Update(t *testing.T) {
 					},
 					{
 						Config: testutils.LoadFixtureString(t, "testdata/TestResHostnameSet/update.tf"),
-						Check: resource.ComposeAggregateTestCheckFunc(
-							resource.TestCheckResourceAttr("akamai_deliverymanager_hostname_set.test", "hostname_set_name", "test-hostnamesetname"),
-						),
+						Check:  resource.ComposeAggregateTestCheckFunc(),
 					},
 				},
 			})

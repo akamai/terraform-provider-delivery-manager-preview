@@ -92,7 +92,7 @@ resource "akamai_deliverymanager_hostname_set_version" "hosts_version" {
       }
     }
   ]
-  default_settings = {
+  shared_settings = {
     certificate_configuration = {
       cert_provisioning_type = "DEFAULT"
     }

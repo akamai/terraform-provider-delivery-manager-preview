@@ -10,8 +10,8 @@ import (
 
 	akalog "github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/log"
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/session"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/internal/edgegrid"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/log"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/internal/edgegrid"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/log"
 	"github.com/hashicorp/go-hclog"
 )
 

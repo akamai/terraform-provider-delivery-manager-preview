@@ -1,16 +1,13 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
 	"context"
 	"fmt"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/client"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/resource_environment"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/resource_environment"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/meta"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -91,11 +88,32 @@ func (r *environmentResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	// Save data into Terraform state
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	// development_test_access is Computed and only present for an active DEVELOPMENT environment,
+	// so the POST response never carries it. Null it out so state never holds an Unknown value;
+	// the GET below populates it when the API returns it.
+	data.DevelopmentTestAccess = resource_environment.NewDevelopmentTestAccessValueNull()
 
+	// Save plan data into Terraform state first so required attributes are present
+	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	// Do a GET to populate all computed fields (e.g. active_versions) that the
+	// POST response omits for a newly created environment.
+	getUrl := createEnvironmentUrl(r.egClient.Host, data.WorkspaceName.ValueString(), data.EnvironmentName.ValueString())
+	getResp, err := r.egClient.Get(getUrl)
+	if err != nil {
+		resp.Diagnostics.AddError("Unable to read environment after create", fmt.Sprintf("Error: %s", err))
+		return
+	}
+	getResponse := handleGetResponse(ctx, getResp, &resp.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if getResponse != nil {
+		readSkip := []string{"workspace_name", "environment_name"}
+		resp.Diagnostics.Append(loadDataIntoState(ctx, getResponse, &resp.State, readSkip)...)
 	}
 	tflog.Info(ctx, fmt.Sprintf("AFTER CREATE state %+v", resp.State))
 }
@@ -169,6 +187,15 @@ func (r *environmentResource) Update(ctx context.Context, req resource.UpdateReq
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	// development_test_access is Computed and unknown in the plan; keep the prior value until the
+	// next refresh instead of persisting an Unknown.
+	var prior resource_environment.DevelopmentTestAccessValue
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("development_test_access"), &prior)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	data.DevelopmentTestAccess = prior
 
 	// Save data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

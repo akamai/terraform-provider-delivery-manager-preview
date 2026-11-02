@@ -7,8 +7,8 @@ package replacer_test
 import (
 	"testing"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/framework/modifiers"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/framework/replacer"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/common/framework/modifiers"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/common/framework/replacer"
 	"github.com/stretchr/testify/assert"
 )
 

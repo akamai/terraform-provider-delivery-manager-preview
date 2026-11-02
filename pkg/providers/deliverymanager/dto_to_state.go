@@ -1,6 +1,3 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
@@ -60,7 +57,13 @@ func loadDataIntoState(ctx context.Context, data map[string]interface{}, state *
 					return d
 				}
 			case schema.SingleNestedAttribute:
-				d := state.SetAttribute(ctx, path.Root(k), types.ObjectNull(computeObjectTypes(ctx, vt)))
+				var null attr.Value = types.ObjectNull(computeObjectTypes(ctx, vt))
+				if vt.CustomType != nil {
+					// The zero value of a generated custom object value is null; it keeps the
+					// framework's expected custom type, which a plain ObjectNull would not.
+					null = vt.CustomType.ValueType(ctx)
+				}
+				d := state.SetAttribute(ctx, path.Root(k), null)
 				if d != nil {
 					return d
 				}
@@ -87,6 +90,12 @@ func loadDataIntoState(ctx context.Context, data map[string]interface{}, state *
 			case datasource_schema.ListAttribute:
 				tflog.Info(ctx, fmt.Sprintf("%s type working on...", k))
 				d := state.SetAttribute(ctx, path.Root(k), types.ListNull(vt.ElementType))
+				if d != nil {
+					return d
+				}
+
+			case datasource_schema.ListNestedAttribute:
+				d := state.SetAttribute(ctx, path.Root(k), types.ListNull(vt.NestedObject.CustomType))
 				if d != nil {
 					return d
 				}
@@ -456,6 +465,45 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 				d := state.SetAttribute(ctx, p, types.ObjectNull(computeObjectTypes(ctx, attrType)))
 				if d != nil {
 					return d
+				}
+			}
+		}
+
+	case datasource_schema.ListNestedAttribute:
+		tflog.Error(ctx, fmt.Sprintf("datasource ListNestedAttribute %v", attrType))
+		var previous types.List
+		d := state.GetAttribute(ctx, p, &previous)
+		if d != nil {
+			return d
+		}
+		prevLen := len(previous.Elements())
+		tflog.Info(ctx, fmt.Sprintf("previous length %d", prevLen))
+
+		nestedList, ok := data.([]interface{})
+		if ok {
+			if len(nestedList) == 0 {
+				d := state.SetAttribute(ctx, p, types.ListNull(attrType.NestedObject.CustomType))
+				if d != nil {
+					return d
+				}
+			} else {
+				tflog.Info(ctx, fmt.Sprintf("found valid list in data %v", nestedList))
+				for i := 0; i < len(nestedList); i++ {
+					for k, v := range attrType.GetNestedObject().GetAttributes() {
+						d := loadDataIntoStateAttribute(ctx, v, p.AtListIndex(i).AtName(k), nestedList[i].(map[string]interface{})[strcase.ToLowerCamel(k)], state)
+						if d != nil {
+							return d
+						}
+					}
+					if prevLen > len(nestedList) {
+						for i := len(nestedList); i < prevLen; i++ {
+							tflog.Info(ctx, fmt.Sprintf("Removing extra index %d", i))
+							d := state.SetAttribute(ctx, p.AtListIndex(i), (*map[string]interface{})(nil))
+							if d != nil {
+								return d
+							}
+						}
+					}
 				}
 			}
 		}

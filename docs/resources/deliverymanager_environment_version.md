@@ -61,7 +61,8 @@ resource "akamai_deliverymanager_environment_version" "example" {
 - `display_name` (String) Name of the environment visible in the Control Center application. You can change this value without affecting the `environmentName`.
 - `environment_name` (String) Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.
 - `origins` (Dynamic) Lists available origins.
-- `service_variable_set_version` (Number) Specifies the variable set version for use within rule sets. Variables reduce duplication and make your deployments more flexible, abstracting the detail away. You [define](ref:post-create-variable-set-version) global variables at the workspace level, setting overrides in specific environments as needed.
+- `variable_overrides` (Attributes List) An optional list of variable set overrides to apply to this environment version. Overrides let you change the value of a variable for a specific environment version, without changing the variable's value in the workspace variable set. (see [below for nested schema](#nestedatt--variable_overrides))
+- `variable_set_version` (Number) Specifies the variable set version for use within rule sets. Variables reduce duplication and make your deployments more flexible, abstracting the detail away. You [define](ref:post-create-variable-set-version) global variables at the workspace level, setting overrides in specific environments as needed.
 - `workspace_name` (String) Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.
 
 ### Read-Only
@@ -74,9 +75,18 @@ resource "akamai_deliverymanager_environment_version" "example" {
 Required:
 
 - `enabled` (Boolean) Indicates whether the rule set applies to this environment version. If a rule set is disabled, it doesn't execute, but it remains in the list to maintain the execution order of other rule sets.
+- `namespace` (String) Specifies the type of rule or rule set, which determines where you define it and how you can use it across environments.
 - `rule_set_name` (String) Name of your custom rule set, unique within an environment and workspace.
 
 Optional:
 
-- `namespace` (String) Specifies the type of rule set, which determines where you define it and how you can use it across environments.
 - `version` (Number) A unique system identifier for a version.
+
+
+<a id="nestedatt--variable_overrides"></a>
+### Nested Schema for `variable_overrides`
+
+Required:
+
+- `variable_name` (String) The unique name of the variable to override, matching a variable name defined in the [workspace variable set](ref:get-workspace-variable-set-version).
+- `variable_value` (String) The local override value applied to the specified variable within this environment version.

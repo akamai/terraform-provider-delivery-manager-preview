@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/tf/validators"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/subprovider"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/version"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/common/tf/validators"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/subprovider"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/version"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/provider"

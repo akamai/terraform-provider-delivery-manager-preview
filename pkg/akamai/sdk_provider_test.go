@@ -9,12 +9,12 @@ import (
 	"testing"
 
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/edgegrid"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/akamai"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/cache"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/akamai"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/cache"
 
 	// Load the providers
-	_ "github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/registry"
+	_ "github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/registry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/stretchr/testify/assert"

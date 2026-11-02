@@ -36,21 +36,21 @@ resource "akamai_deliverymanager_activation" "example" {
 ### Required
 
 - `environment` (Attributes) An environment is a variant of an application or service in a given lifecycle stage, such as development, testing, or production. You create versions to experiment with rule settings and iterate without affecting other environments. Environment versions isolate different settings for your service until you explicitly promote them to production. Each environment version maintains its own change history of rule sets. (see [below for nested schema](#nestedatt--environment))
-- `network` (String) The network you activate on, either `AKAMAI_STAGING` for an isolated test network that mirrors the final deployment, or `AKAMAI_PRODUCTION` for the public-facing network, handling live traffic for your application or service. `AKAMAI_EPHEMERAL` only applies to activations of environments with the `DEV_TEST` profile.
-- `type` (String) Specifies the scope or type of the activation.
+- `network` (String) The network you activate on, either `AKAMAI_STAGING` for an isolated test network that mirrors the final deployment, or `AKAMAI_PRODUCTION` for the public-facing network, handling live traffic for your application or service. `AKAMAI_DEVELOPMENT` only applies to activations of environments with the `DEVELOPMENT` profile.
+- `type` (String) Specifies the scope of the activation or deactivation operation.
 
 ### Optional
 
 - `hostname_sets` (Attributes List) Lists service hostnames within a set that share the same edge hostname, TLS, and certificate settings. (see [below for nested schema](#nestedatt--hostname_sets))
 - `include_validation_results` (Boolean) Whether the response should include activation validation errors and warnings.
-- `note` (String) A note about the activation.
-- `notify_emails` (List of String) Email addresses to notify about activation status changes.
+- `note` (String) A descriptive log comment.
+- `notify_emails` (List of String) Email addresses to notify when the activation status changes.
 - `workspace_name` (String) Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.
 
 ### Read-Only
 
-- `activation_id` (String) A unique system identifier for an activation.
-- `activation_status` (String) The current status of the activation.
+- `activation_id` (String) The activation's unique identifier.
+- `activation_status` (String) The activation's status.
 
 <a id="nestedatt--environment"></a>
 ### Nested Schema for `environment`
