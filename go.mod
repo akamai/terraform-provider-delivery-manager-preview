@@ -1,4 +1,4 @@
-module github.com/akamai/terraform-provider-delivery-manager-beta
+module github.com/akamai/terraform-provider-delivery-manager-preview
 
 go 1.25.12
 

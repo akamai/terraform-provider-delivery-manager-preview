@@ -30,20 +30,35 @@ resource "akamai_deliverymanager_environment" "example" {
 
 ### Required
 
-- `environment_name` (String) Name of the environment that uniquely identifies it within a workspace.
 - `profile` (Attributes) A profile defines a blueprint for environments, establishing core settings such as persistence, routing, network targets, and history retention. It also allows you to adjust key options, including change management and expiration policies. (see [below for nested schema](#nestedatt--profile))
 
 ### Optional
 
-- `additional_group_ids` (List of String) Lists all group assignments for a workspace.
+- `additional_group_ids` (List of String) Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.
 - `description` (String) An optional description for the environment version to help you identify its specific purpose.
 - `display_name` (String) Name of the environment visible in the Control Center application. You can change this value without affecting the `environmentName`.
+- `environment_name` (String) Name of the environment that uniquely identifies it within a workspace.
 - `tags` (List of String) Keywords that describe resources, making filtering, searching, and discovery more efficient.
 - `workspace_name` (String) Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.
+
+### Read-Only
+
+- `development_test_access` (Attributes) Test access details for an active DEVELOPMENT environment: the persisted test token and its expiration, a computed staging DNS hostname you can use to send spoofed (Host header) test requests, and any warnings about the test hostname's reliability. Only present for environments with the `DEVELOPMENT` profile that currently have an active version. (see [below for nested schema](#nestedatt--development_test_access))
 
 <a id="nestedatt--profile"></a>
 ### Nested Schema for `profile`
 
 Required:
 
-- `use_case` (String) The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEV_TEST` profile works for development and testing purposes. You can have several environments with the `DEV_TEST` profile active in a workspace at a time. For the ephemeral `DEV_TEST` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments.
+- `use_case` (String) The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEVELOPMENT` profile works for development and testing purposes. You can have several environments with the `DEVELOPMENT` profile active in a workspace at a time. For the ephemeral `DEVELOPMENT` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments. The `TESTING` profile behaves like `PRODUCTION` — it has access to staging and production networks — except you can have several environments with the `TESTING` profile in a workspace at a time.
+
+
+<a id="nestedatt--development_test_access"></a>
+### Nested Schema for `development_test_access`
+
+Read-Only:
+
+- `expiration_date` (String) A string representing an ISO 8601 timestamp.
+- `test_dns_hostname` (String) The computed staging DNS hostname to use as the test request's target/Host header. Not present when it could not be determined; see `warnings`.
+- `token` (String) The JWT test token issued when the environment was last activated. Include this in the test request's Authorization header.
+- `warnings` (List of String) Conditions that make the test hostname unavailable or unreliable.

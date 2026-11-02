@@ -1,6 +1,3 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
@@ -30,6 +27,11 @@ func createDtoFromPlan(ctx context.Context, plan tfsdk.Plan, skip_attrs []string
 		}
 		if v.IsWriteOnly() {
 			tflog.Debug(ctx, fmt.Sprintf("skipping write-only attribute %s", k))
+			continue
+		}
+		// Skip computed-only attributes (not Optional, not Required, only Computed)
+		if v.IsComputed() && !v.IsOptional() && !v.IsRequired() {
+			tflog.Debug(ctx, fmt.Sprintf("skipping computed-only attribute %s", k))
 			continue
 		}
 		var d diag.Diagnostics

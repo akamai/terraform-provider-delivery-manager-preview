@@ -1,12 +1,9 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
 	"sync"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/subprovider"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/subprovider"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -57,6 +54,7 @@ func (p *EnvironmentsProvider) FrameworkResources() []func() resource.Resource {
 		NewHostnameSetVersionResource,
 		NewEnvironmentResource,
 		NewEnvironmentVersionResource,
+		NewWorkspaceVariableSetVersionResource,
 		NewCustomRuleSetResource,
 		NewCustomRuleSetVersionResource,
 		NewActivationResource,
@@ -71,6 +69,8 @@ func (p *EnvironmentsProvider) FrameworkDataSources() []func() datasource.DataSo
 		NewHostnameSetDataSource,
 		NewEnvironmentDataSource,
 		NewCustomRuleSetDataSource,
+		NewVariableSetDataTypesDataSource,
+		NewVariableSetAkamaiVariablesDataSource,
 		// TODO: data sources go here
 	}
 }

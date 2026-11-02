@@ -30,12 +30,10 @@ data "akamai_deliverymanager_environment" "example" {
 ### Read-Only
 
 - `actions` (List of String) Keywords that describe Delivery Manager user actions on the related resource, mapping button and action enablement.
-- `active_ephemeral_version` (Number) Specifies the ephemeral version of an environment currently active on the staging network, where you can rapid-test recent changes to your configuration. Ephemeral environments are short-lived and typically linked to specific feature or development branches. They're useful to validate changes before [promoting](ref:post-environment-promote) them to persistent environments.
-- `active_production_version` (Number) Specifies the version of an environment currently active on the production network and serving live traffic for your application or service. Once you activate a version, you need to [create](ref:post-create-environment-version) a new one to edit its settings.
-- `active_staging_version` (Number) Specifies the version of an environment currently active on the staging network, where you test your configuration before activating on production. Once you activate a version, you need to [create](ref:post-create-environment-version) a new one to edit its settings.
-- `additional_group_ids` (List of String) Lists all group assignments for a workspace.
+- `additional_group_ids` (List of String) Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.
 - `created_time` (String) A string representing an ISO 8601 timestamp.
 - `description` (String) An optional description for the environment version to help you identify its specific purpose.
+- `development_test_access` (Attributes) Test access details for an active DEVELOPMENT environment: the persisted test token and its expiration, a computed staging DNS hostname you can use to send spoofed (Host header) test requests, and any warnings about the test hostname's reliability. Only present for environments with the `DEVELOPMENT` profile that currently have an active version. (see [below for nested schema](#nestedatt--development_test_access))
 - `display_name` (String) Name of the environment visible in the Control Center application. You can change this value without affecting the `environmentName`.
 - `file_id` (String) System assigned identifier that corresponds to the file that will be deployed to the CDN.  This identifier will appear in log lines for debugging.
 - `latest_version` (Number) Specifies the most recent version created in the environment. This version may not be active on any network, and you can still [edit](ref:put-update-environment-version) it. Once you activate a version, you need to [create](ref:post-create-environment-version) a new one to edit its settings.
@@ -43,9 +41,20 @@ data "akamai_deliverymanager_environment" "example" {
 - `profile` (Attributes) A profile defines a blueprint for environments, establishing core settings such as persistence, routing, network targets, and history retention. It also allows you to adjust key options, including change management and expiration policies. (see [below for nested schema](#nestedatt--profile))
 - `tags` (List of String) Keywords that describe resources, making filtering, searching, and discovery more efficient.
 
+<a id="nestedatt--development_test_access"></a>
+### Nested Schema for `development_test_access`
+
+Read-Only:
+
+- `expiration_date` (String) A string representing an ISO 8601 timestamp.
+- `test_dns_hostname` (String) The computed staging DNS hostname to use as the test request's target/Host header. Not present when it could not be determined; see `warnings`.
+- `token` (String) The JWT test token issued when the environment was last activated. Include this in the test request's Authorization header.
+- `warnings` (List of String) Conditions that make the test hostname unavailable or unreliable.
+
+
 <a id="nestedatt--profile"></a>
 ### Nested Schema for `profile`
 
 Read-Only:
 
-- `use_case` (String) The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEV_TEST` profile works for development and testing purposes. You can have several environments with the `DEV_TEST` profile active in a workspace at a time. For the ephemeral `DEV_TEST` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments.
+- `use_case` (String) The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEVELOPMENT` profile works for development and testing purposes. You can have several environments with the `DEVELOPMENT` profile active in a workspace at a time. For the ephemeral `DEVELOPMENT` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments. The `TESTING` profile behaves like `PRODUCTION` — it has access to staging and production networks — except you can have several environments with the `TESTING` profile in a workspace at a time.

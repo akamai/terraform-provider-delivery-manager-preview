@@ -7,7 +7,7 @@ package registry
 import (
 	"sync"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/subprovider"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/subprovider"
 )
 
 var (

@@ -1,6 +1,3 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
@@ -8,10 +5,10 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/client"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/resource_edge_hostname"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/resource_edge_hostname"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/meta"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -84,7 +81,6 @@ func (r *edgeHostnameResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	// group_id and contract_id are query params — exclude from the POST request body
 	skip := []string{"group_id", "contract_id"}
 	requestDto, diags := createDtoFromPlan(ctx, req.Plan, skip)
 	resp.Diagnostics.Append(diags...)

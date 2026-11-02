@@ -4,7 +4,7 @@ PKG_NAME = delivery-manager
 GOIMPORTS_VERSION = v0.24.0
 
 # Local provider install parameters
-version = 1.0.0
+version = 1.0.1
 registry_name = registry.terraform.io
 namespace = akamai
 bin_name = terraform-provider-delivery-manager
@@ -46,6 +46,11 @@ install: build
 build:
 	mkdir -p $(build_dir)
 	$(GOBUILD) -o $(build_dir)/$(bin_name)
+
+.PHONY: dist-build
+dist-build:
+	mkdir -p dist
+	$(GOBUILD) -o dist/$(bin_name)
 
 .PHONY: tidy
 tidy: ; $(info $(M) Running go mod tidy...) @

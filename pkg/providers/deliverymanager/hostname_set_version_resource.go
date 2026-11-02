@@ -1,16 +1,14 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
 	"context"
 	"fmt"
+	"net/url"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/client"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/resource_hostname_set_version"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/resource_hostname_set_version"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/meta"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -69,7 +67,7 @@ func (r *hostnameSetVersionResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	skip := []string{"workspace_name", "hostname_set_name"}
+	skip := []string{"workspace_name", "hostname_set_name", "validate_ownership_now", "validate_ownership_method"}
 	requestDto, diags := createDtoFromPlan(ctx, req.Plan, skip)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -127,7 +125,15 @@ func (r *hostnameSetVersionResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	url := createHostnameSetVersionUrl(r.egClient.Host, workspaceName, hostnameSetName, version)
+	var validateNow types.Bool
+	var validateMethod types.String
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("validate_ownership_now"), &validateNow)...)
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("validate_ownership_method"), &validateMethod)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	url := createHostnameSetVersionUrl(r.egClient.Host, workspaceName, hostnameSetName, version) + validateOwnershipQuery(validateNow, validateMethod)
 	tflog.Info(ctx, fmt.Sprintf("Configuring url to %s", url))
 
 	httpResp, err := r.egClient.Get(url)
@@ -144,7 +150,7 @@ func (r *hostnameSetVersionResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	skip := []string{"workspace_name", "hostname_set_name"}
+	skip := []string{"workspace_name", "hostname_set_name", "validate_ownership_now", "validate_ownership_method"}
 	d := loadDataIntoState(ctx, getResponse, &resp.State, skip)
 	resp.Diagnostics.Append(d...)
 	if resp.Diagnostics.HasError() {
@@ -164,7 +170,7 @@ func (r *hostnameSetVersionResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	skip := []string{"workspace_name", "hostname_set_name"}
+	skip := []string{"workspace_name", "hostname_set_name", "validate_ownership_now", "validate_ownership_method"}
 	requestDto, diags := createDtoFromPlan(ctx, req.Plan, skip)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -231,4 +237,17 @@ func createHostnameSetVersionCollectionUrl(host string, workspace string, hostna
 
 func createHostnameSetVersionUrl(host string, workspace string, hostname_set string, version int64) string {
 	return host + fmt.Sprintf(hostnameSetVersionUrlPattern, workspace, hostname_set) + fmt.Sprintf("/%d", version)
+}
+
+// validateOwnershipQuery builds the optional ownership-validation query string for the GET of a
+// hostname set version, the only operation that accepts these parameters.
+func validateOwnershipQuery(now types.Bool, method types.String) string {
+	if now.IsNull() || now.IsUnknown() || !now.ValueBool() {
+		return ""
+	}
+	query := "?validateOwnershipNow=true"
+	if !method.IsNull() && !method.IsUnknown() && method.ValueString() != "" {
+		query += "&validateOwnershipMethod=" + url.QueryEscape(method.ValueString())
+	}
+	return query
 }

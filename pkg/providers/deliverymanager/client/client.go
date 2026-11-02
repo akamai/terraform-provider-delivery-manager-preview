@@ -1,6 +1,3 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package client
 
 import (
@@ -8,7 +5,7 @@ import (
 	"os"
 
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/session"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/meta"
 )
 
 type EdgegridClient struct {

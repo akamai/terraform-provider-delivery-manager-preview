@@ -6,7 +6,7 @@ package date
 import (
 	"time"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/date"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/common/date"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 

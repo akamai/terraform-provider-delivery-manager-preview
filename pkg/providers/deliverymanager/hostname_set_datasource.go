@@ -1,16 +1,13 @@
-// Copyright (c) 2026 Akamai Technologies, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
 package deliverymanager
 
 import (
 	"context"
 	"fmt"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/client"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/providers/deliverymanager/datasource_hostname_set"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/client"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/datasource_hostname_set"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/meta"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/meta"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-log/tflog"

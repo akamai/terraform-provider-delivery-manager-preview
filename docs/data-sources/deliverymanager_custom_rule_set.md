@@ -32,7 +32,7 @@ data "akamai_deliverymanager_custom_rule_set" "example" {
 ### Read-Only
 
 - `actions` (List of String) Keywords that describe Delivery Manager user actions on the related resource, mapping button and action enablement.
-- `additional_group_ids` (List of String) Lists all group assignments for a workspace.
+- `additional_group_ids` (List of String) Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.
 - `description` (String)
 - `display_name` (String)
 - `latest_version` (Number) Specifies the most recent version created in the custom rule set. This version may not be active on any network, and you can still edit it. Once you activate a version, you need to create a new one to edit its settings.
