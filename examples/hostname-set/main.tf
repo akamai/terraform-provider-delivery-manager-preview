@@ -35,17 +35,17 @@ resource "akamai_deliverymanager_hostname_set_version" "hosts_version" {
     }
   ]
   target_environment = "production"
-  default_settings = {
+  shared_settings = {
     certificate_configuration = {
       cert_provisioning_type = "CPS_MANAGED"
     }
     secure_network = "ENHANCED_TLS"
     edge_hostname_configuration = {
-      edge_hostname_type = "STANDARD"
-      edge_hostname      = "www.example.com.edgekey.net"
-      https_binding      = "H2"
-      ipv6               = false
-      suffix             = "edgekey.net"
+      edge_hostname_type  = "STANDARD"
+      edge_hostname       = "www.example.com.edgekey.net"
+      https_binding       = "H2"
+      ip_version_behavior = "IPV4"
+      suffix              = "edgekey.net"
     }
   }
 }

@@ -29,14 +29,17 @@ resource "akamai_deliverymanager_workspace" "example" {
 ### Required
 
 - `contract_id` (String) Unique identifier for the contract, linking to billing or licensing agreements.
-- `default_group_id` (String) A unique identifier for a group that organizes workspaces.
+- `default_group_id` (String) A unique identifier for a group that controls access to workspace components. You configure groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api).
 - `product_id` (String) Unique identifier for each Akamai product.
-- `workspace_name` (String) Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.
 
 ### Optional
 
-- `additional_group_ids` (List of String) Lists all group assignments for a workspace.
+- `additional_group_ids` (List of String) Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.
+- `created_by` (String) User identifier for the person who created the workspace.
 - `created_time` (String) A string representing an ISO 8601 timestamp.
 - `description` (String) Additional description for the workspace.
 - `display_name` (String) Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.
+If no `workspaceName` is provided one will be created from `displayName`.
+- `modified_by` (String) User identifier for the person who last modified the workspace.
 - `tags` (List of String) Keywords that describe resources, making filtering, searching, and discovery more efficient.
+- `workspace_name` (String) Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.

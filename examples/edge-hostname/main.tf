@@ -31,7 +31,6 @@ resource "akamai_deliverymanager_edge_hostname" "example" {
   # Optional — defaults to IPV6_IPV4_DUALSTACK server-side if omitted
   # ip_version_behavior = "IPV6_IPV4_DUALSTACK"
 
-  # Required query parameters
   group_id    = "12345"
   contract_id = "1-ABCDEF"
 }
@@ -60,16 +59,16 @@ resource "akamai_deliverymanager_hostname_set_version" "example" {
 
   target_environment = "production"
 
-  default_settings = {
+  shared_settings = {
     certificate_configuration = {
       cert_provisioning_type = "DEFAULT"
     }
     secure_network = "STANDARD_TLS"
     edge_hostname_configuration = {
-      edge_hostname_type = "STANDARD"
-      edge_hostname      = akamai_deliverymanager_edge_hostname.example.edge_hostname
-      ipv6               = false
-      suffix             = "edgesuite.net"
+      edge_hostname_type  = "STANDARD"
+      edge_hostname       = akamai_deliverymanager_edge_hostname.example.edge_hostname
+      ip_version_behavior = "IPV4"
+      suffix              = "edgesuite.net"
     }
   }
 

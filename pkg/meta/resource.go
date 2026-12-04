@@ -7,7 +7,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/internal/edgegrid"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/internal/edgegrid"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
 

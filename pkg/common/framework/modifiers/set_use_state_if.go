@@ -6,7 +6,7 @@ package modifiers
 import (
 	"context"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/framework/replacer"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/common/framework/replacer"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )

@@ -41,11 +41,8 @@ resource "akamai_deliverymanager_edge_hostname" "example" {
 - `delivery_policy` (Attributes) Specifies the delivery policy that controls the edge traffic for your application. Akamai Professional Services can set it on your behalf. For more information, see [Delivery Policy Manager](https://techdocs.akamai.com/delivery-policy-mgr/docs/welcome). (see [below for nested schema](#nestedatt--delivery_policy))
 - `https_service_binding` (String) The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.
 - `is_edge_ipbinding_enabled` (Boolean) Indicates whether [Edge IP Binding](https://techdocs.akamai.com/edge-ip-binding/docs/welcome-edge-ip-binding) is enabled. Edge IP Binding helps deliver scalable traffic from fixed IP addresses.
-- `is_secure` (Boolean) Whether to use the edge hostname with SSL, appending the `edgekey.net` domain.
 - `ttl` (Number) The time-to-live (TTL), in seconds, to keep an edge hostname assigned to a map or target. This determines how long it takes for changes to the edge hostname to propagate. If omitted, the map's default TTL is used.
 - `use_cases` (Attributes List) A list of optional configurations that help to optimally map traffic across the Akamai edge network based on your product usage. Each entry overrides the product's default mapping logic to optimize traffic delivery for your specific scenario. (see [below for nested schema](#nestedatt--use_cases))
-- `use_default_map` (Boolean) Whether to use the product's default map. A map is a logical partition of edge server capacity that the global load balancer uses to distribute traffic demand. The edge hostname's product, IP version, and security type settings determine the default value.
-- `use_default_ttl` (Boolean) Whether to use the product's default time to live settings or a custom value.
 
 <a id="nestedatt--china_cdn"></a>
 ### Nested Schema for `china_cdn`

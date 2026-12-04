@@ -1,7 +1,7 @@
 Terraform provider for Akamai Delivery Manager 
 ========================================
 
-NOTE: This Delivery Manager provider is a beta implementation. It may be changed or removed in a future release.
+NOTE: This Delivery Manager provider is a preview implementation. It may be changed or removed in a future release.
 
 
 Use the Delivery Manager Provider to manage and provision your Akamai Delivery Manager configurations in Terraform.
@@ -112,8 +112,8 @@ provider "akamai" {
 ### Compile the provider binary
 
 ```sh
-git clone https://github.com/akamai/terraform-provider-delivery-manager
-cd terraform-provider-delivery-manager
+git clone https://github.com/akamai/terraform-provider-delivery-manager-preview
+cd terraform-provider-delivery-manager-preview
 make build
 ```
 

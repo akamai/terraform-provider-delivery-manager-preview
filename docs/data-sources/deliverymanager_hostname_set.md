@@ -30,7 +30,7 @@ data "akamai_deliverymanager_hostname_set" "example" {
 ### Read-Only
 
 - `actions` (List of String) Keywords that describe Delivery Manager user actions on the related resource, mapping button and action enablement.
-- `additional_group_ids` (List of String) Lists all group assignments for a workspace.
+- `additional_group_ids` (List of String) Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.
 - `display_name` (String) Name of the service hostname set visible in the Control Center application. You can change this value without affecting the `hostnameSetName`.
 - `latest_version` (Number) Specifies the most recent version created in the service hostname set. This version may not be active on any network, and you can still [edit](ref:put-update-hostname-set-version) it. Once you activate a version, you need to [create](ref:post-create-hostname-set-version) a new one to edit its settings.
 - `latest_version_link` (String) Relative URL to the latest version of the service hostname set.

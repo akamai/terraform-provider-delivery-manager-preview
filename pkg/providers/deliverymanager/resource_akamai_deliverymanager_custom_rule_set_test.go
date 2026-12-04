@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/common/testutils"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/common/testutils"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/stretchr/testify/assert"
 )

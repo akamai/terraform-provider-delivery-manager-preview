@@ -19,8 +19,8 @@ import (
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/edgegrid"
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/papi"
 	"github.com/akamai/AkamaiOPEN-edgegrid-golang/v12/pkg/session"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/internal/test"
-	"github.com/akamai/terraform-provider-delivery-manager-beta/pkg/retryablehttp"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/internal/test"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/retryablehttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

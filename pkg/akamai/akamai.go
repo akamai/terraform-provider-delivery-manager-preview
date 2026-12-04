@@ -7,7 +7,7 @@ package akamai
 import (
 	"fmt"
 
-	"github.com/akamai/terraform-provider-delivery-manager-beta/version"
+	"github.com/akamai/terraform-provider-delivery-manager-preview/version"
 )
 
 const (

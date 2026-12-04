@@ -25,26 +25,11 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Keywords that describe Delivery Manager user actions on the related resource, mapping button and action enablement.\n",
 				MarkdownDescription: "Keywords that describe Delivery Manager user actions on the related resource, mapping button and action enablement.\n",
 			},
-			"active_ephemeral_version": schema.Int64Attribute{
-				Computed:            true,
-				Description:         "Specifies the ephemeral version of an environment currently active on the staging network, where you can rapid-test recent changes to your configuration. Ephemeral environments are short-lived and typically linked to specific feature or development branches. They're useful to validate changes before [promoting](ref:post-environment-promote) them to persistent environments.\n",
-				MarkdownDescription: "Specifies the ephemeral version of an environment currently active on the staging network, where you can rapid-test recent changes to your configuration. Ephemeral environments are short-lived and typically linked to specific feature or development branches. They're useful to validate changes before [promoting](ref:post-environment-promote) them to persistent environments.\n",
-			},
-			"active_production_version": schema.Int64Attribute{
-				Computed:            true,
-				Description:         "Specifies the version of an environment currently active on the production network and serving live traffic for your application or service. Once you activate a version, you need to [create](ref:post-create-environment-version) a new one to edit its settings.\n",
-				MarkdownDescription: "Specifies the version of an environment currently active on the production network and serving live traffic for your application or service. Once you activate a version, you need to [create](ref:post-create-environment-version) a new one to edit its settings.\n",
-			},
-			"active_staging_version": schema.Int64Attribute{
-				Computed:            true,
-				Description:         "Specifies the version of an environment currently active on the staging network, where you test your configuration before activating on production. Once you activate a version, you need to [create](ref:post-create-environment-version) a new one to edit its settings.\n",
-				MarkdownDescription: "Specifies the version of an environment currently active on the staging network, where you test your configuration before activating on production. Once you activate a version, you need to [create](ref:post-create-environment-version) a new one to edit its settings.\n",
-			},
 			"additional_group_ids": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Computed:            true,
-				Description:         "Lists all group assignments for a workspace.\n",
-				MarkdownDescription: "Lists all group assignments for a workspace.\n",
+				Description:         "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
+				MarkdownDescription: "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
 			},
 			"created_time": schema.StringAttribute{
 				Computed:            true,
@@ -55,6 +40,39 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "An optional description for the environment version to help you identify its specific purpose.\n",
 				MarkdownDescription: "An optional description for the environment version to help you identify its specific purpose.\n",
+			},
+			"development_test_access": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"expiration_date": schema.StringAttribute{
+						Computed:            true,
+						Description:         "A string representing an ISO 8601 timestamp.\n",
+						MarkdownDescription: "A string representing an ISO 8601 timestamp.\n",
+					},
+					"test_dns_hostname": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The computed staging DNS hostname to use as the test request's target/Host header. Not present when it could not be determined; see `warnings`.\n",
+						MarkdownDescription: "The computed staging DNS hostname to use as the test request's target/Host header. Not present when it could not be determined; see `warnings`.\n",
+					},
+					"token": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The JWT test token issued when the environment was last activated. Include this in the test request's Authorization header.\n",
+						MarkdownDescription: "The JWT test token issued when the environment was last activated. Include this in the test request's Authorization header.\n",
+					},
+					"warnings": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "Conditions that make the test hostname unavailable or unreliable.\n",
+						MarkdownDescription: "Conditions that make the test hostname unavailable or unreliable.\n",
+					},
+				},
+				CustomType: DevelopmentTestAccessType{
+					ObjectType: types.ObjectType{
+						AttrTypes: DevelopmentTestAccessValue{}.AttributeTypes(ctx),
+					},
+				},
+				Computed:            true,
+				Description:         "Test access details for an active DEVELOPMENT environment: the persisted test token and its expiration, a computed staging DNS hostname you can use to send spoofed (Host header) test requests, and any warnings about the test hostname's reliability. Only present for environments with the `DEVELOPMENT` profile that currently have an active version.\n",
+				MarkdownDescription: "Test access details for an active DEVELOPMENT environment: the persisted test token and its expiration, a computed staging DNS hostname you can use to send spoofed (Host header) test requests, and any warnings about the test hostname's reliability. Only present for environments with the `DEVELOPMENT` profile that currently have an active version.\n",
 			},
 			"display_name": schema.StringAttribute{
 				Computed:            true,
@@ -85,8 +103,8 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 				Attributes: map[string]schema.Attribute{
 					"use_case": schema.StringAttribute{
 						Computed:            true,
-						Description:         "The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEV_TEST` profile works for development and testing purposes. You can have several environments with the `DEV_TEST` profile active in a workspace at a time. For the ephemeral `DEV_TEST` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments.\n",
-						MarkdownDescription: "The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEV_TEST` profile works for development and testing purposes. You can have several environments with the `DEV_TEST` profile active in a workspace at a time. For the ephemeral `DEV_TEST` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments.\n",
+						Description:         "The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEVELOPMENT` profile works for development and testing purposes. You can have several environments with the `DEVELOPMENT` profile active in a workspace at a time. For the ephemeral `DEVELOPMENT` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments. The `TESTING` profile behaves like `PRODUCTION` — it has access to staging and production networks — except you can have several environments with the `TESTING` profile in a workspace at a time.\n",
+						MarkdownDescription: "The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEVELOPMENT` profile works for development and testing purposes. You can have several environments with the `DEVELOPMENT` profile active in a workspace at a time. For the ephemeral `DEVELOPMENT` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments. The `TESTING` profile behaves like `PRODUCTION` — it has access to staging and production networks — except you can have several environments with the `TESTING` profile in a workspace at a time.\n",
 					},
 				},
 				CustomType: ProfileType{
@@ -114,21 +132,537 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type EnvironmentModel struct {
-	Actions                 types.List   `tfsdk:"actions"`
-	ActiveEphemeralVersion  types.Int64  `tfsdk:"active_ephemeral_version"`
-	ActiveProductionVersion types.Int64  `tfsdk:"active_production_version"`
-	ActiveStagingVersion    types.Int64  `tfsdk:"active_staging_version"`
-	AdditionalGroupIds      types.List   `tfsdk:"additional_group_ids"`
-	CreatedTime             types.String `tfsdk:"created_time"`
-	Description             types.String `tfsdk:"description"`
-	DisplayName             types.String `tfsdk:"display_name"`
-	EnvironmentName         types.String `tfsdk:"environment_name"`
-	FileId                  types.String `tfsdk:"file_id"`
-	LatestVersion           types.Int64  `tfsdk:"latest_version"`
-	ModifiedTime            types.String `tfsdk:"modified_time"`
-	Profile                 ProfileValue `tfsdk:"profile"`
-	Tags                    types.List   `tfsdk:"tags"`
-	WorkspaceName           types.String `tfsdk:"workspace_name"`
+	Actions               types.List                 `tfsdk:"actions"`
+	AdditionalGroupIds    types.List                 `tfsdk:"additional_group_ids"`
+	CreatedTime           types.String               `tfsdk:"created_time"`
+	Description           types.String               `tfsdk:"description"`
+	DevelopmentTestAccess DevelopmentTestAccessValue `tfsdk:"development_test_access"`
+	DisplayName           types.String               `tfsdk:"display_name"`
+	EnvironmentName       types.String               `tfsdk:"environment_name"`
+	FileId                types.String               `tfsdk:"file_id"`
+	LatestVersion         types.Int64                `tfsdk:"latest_version"`
+	ModifiedTime          types.String               `tfsdk:"modified_time"`
+	Profile               ProfileValue               `tfsdk:"profile"`
+	Tags                  types.List                 `tfsdk:"tags"`
+	WorkspaceName         types.String               `tfsdk:"workspace_name"`
+}
+
+var _ basetypes.ObjectTypable = DevelopmentTestAccessType{}
+
+type DevelopmentTestAccessType struct {
+	basetypes.ObjectType
+}
+
+func (t DevelopmentTestAccessType) Equal(o attr.Type) bool {
+	other, ok := o.(DevelopmentTestAccessType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t DevelopmentTestAccessType) String() string {
+	return "DevelopmentTestAccessType"
+}
+
+func (t DevelopmentTestAccessType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	expirationDateAttribute, ok := attributes["expiration_date"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`expiration_date is missing from object`)
+
+		return nil, diags
+	}
+
+	expirationDateVal, ok := expirationDateAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`expiration_date expected to be basetypes.StringValue, was: %T`, expirationDateAttribute))
+	}
+
+	testDnsHostnameAttribute, ok := attributes["test_dns_hostname"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`test_dns_hostname is missing from object`)
+
+		return nil, diags
+	}
+
+	testDnsHostnameVal, ok := testDnsHostnameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`test_dns_hostname expected to be basetypes.StringValue, was: %T`, testDnsHostnameAttribute))
+	}
+
+	tokenAttribute, ok := attributes["token"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`token is missing from object`)
+
+		return nil, diags
+	}
+
+	tokenVal, ok := tokenAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`token expected to be basetypes.StringValue, was: %T`, tokenAttribute))
+	}
+
+	warningsAttribute, ok := attributes["warnings"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`warnings is missing from object`)
+
+		return nil, diags
+	}
+
+	warningsVal, ok := warningsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`warnings expected to be basetypes.ListValue, was: %T`, warningsAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return DevelopmentTestAccessValue{
+		ExpirationDate:  expirationDateVal,
+		TestDnsHostname: testDnsHostnameVal,
+		Token:           tokenVal,
+		Warnings:        warningsVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDevelopmentTestAccessValueNull() DevelopmentTestAccessValue {
+	return DevelopmentTestAccessValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewDevelopmentTestAccessValueUnknown() DevelopmentTestAccessValue {
+	return DevelopmentTestAccessValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewDevelopmentTestAccessValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (DevelopmentTestAccessValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing DevelopmentTestAccessValue Attribute Value",
+				"While creating a DevelopmentTestAccessValue value, a missing attribute value was detected. "+
+					"A DevelopmentTestAccessValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DevelopmentTestAccessValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid DevelopmentTestAccessValue Attribute Type",
+				"While creating a DevelopmentTestAccessValue value, an invalid attribute value was detected. "+
+					"A DevelopmentTestAccessValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DevelopmentTestAccessValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("DevelopmentTestAccessValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra DevelopmentTestAccessValue Attribute Value",
+				"While creating a DevelopmentTestAccessValue value, an extra attribute value was detected. "+
+					"A DevelopmentTestAccessValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra DevelopmentTestAccessValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewDevelopmentTestAccessValueUnknown(), diags
+	}
+
+	expirationDateAttribute, ok := attributes["expiration_date"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`expiration_date is missing from object`)
+
+		return NewDevelopmentTestAccessValueUnknown(), diags
+	}
+
+	expirationDateVal, ok := expirationDateAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`expiration_date expected to be basetypes.StringValue, was: %T`, expirationDateAttribute))
+	}
+
+	testDnsHostnameAttribute, ok := attributes["test_dns_hostname"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`test_dns_hostname is missing from object`)
+
+		return NewDevelopmentTestAccessValueUnknown(), diags
+	}
+
+	testDnsHostnameVal, ok := testDnsHostnameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`test_dns_hostname expected to be basetypes.StringValue, was: %T`, testDnsHostnameAttribute))
+	}
+
+	tokenAttribute, ok := attributes["token"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`token is missing from object`)
+
+		return NewDevelopmentTestAccessValueUnknown(), diags
+	}
+
+	tokenVal, ok := tokenAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`token expected to be basetypes.StringValue, was: %T`, tokenAttribute))
+	}
+
+	warningsAttribute, ok := attributes["warnings"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`warnings is missing from object`)
+
+		return NewDevelopmentTestAccessValueUnknown(), diags
+	}
+
+	warningsVal, ok := warningsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`warnings expected to be basetypes.ListValue, was: %T`, warningsAttribute))
+	}
+
+	if diags.HasError() {
+		return NewDevelopmentTestAccessValueUnknown(), diags
+	}
+
+	return DevelopmentTestAccessValue{
+		ExpirationDate:  expirationDateVal,
+		TestDnsHostname: testDnsHostnameVal,
+		Token:           tokenVal,
+		Warnings:        warningsVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDevelopmentTestAccessValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) DevelopmentTestAccessValue {
+	object, diags := NewDevelopmentTestAccessValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewDevelopmentTestAccessValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t DevelopmentTestAccessType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewDevelopmentTestAccessValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewDevelopmentTestAccessValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewDevelopmentTestAccessValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewDevelopmentTestAccessValueMust(DevelopmentTestAccessValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t DevelopmentTestAccessType) ValueType(ctx context.Context) attr.Value {
+	return DevelopmentTestAccessValue{}
+}
+
+var _ basetypes.ObjectValuable = DevelopmentTestAccessValue{}
+
+type DevelopmentTestAccessValue struct {
+	ExpirationDate  basetypes.StringValue `tfsdk:"expiration_date"`
+	TestDnsHostname basetypes.StringValue `tfsdk:"test_dns_hostname"`
+	Token           basetypes.StringValue `tfsdk:"token"`
+	Warnings        basetypes.ListValue   `tfsdk:"warnings"`
+	state           attr.ValueState
+}
+
+func (v DevelopmentTestAccessValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["expiration_date"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["test_dns_hostname"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["token"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["warnings"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 4)
+
+		val, err = v.ExpirationDate.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["expiration_date"] = val
+
+		val, err = v.TestDnsHostname.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["test_dns_hostname"] = val
+
+		val, err = v.Token.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["token"] = val
+
+		val, err = v.Warnings.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["warnings"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v DevelopmentTestAccessValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v DevelopmentTestAccessValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v DevelopmentTestAccessValue) String() string {
+	return "DevelopmentTestAccessValue"
+}
+
+func (v DevelopmentTestAccessValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var warningsVal basetypes.ListValue
+	switch {
+	case v.Warnings.IsUnknown():
+		warningsVal = types.ListUnknown(types.StringType)
+	case v.Warnings.IsNull():
+		warningsVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		warningsVal, d = types.ListValue(types.StringType, v.Warnings.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"expiration_date":   basetypes.StringType{},
+			"test_dns_hostname": basetypes.StringType{},
+			"token":             basetypes.StringType{},
+			"warnings": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"expiration_date":   basetypes.StringType{},
+		"test_dns_hostname": basetypes.StringType{},
+		"token":             basetypes.StringType{},
+		"warnings": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"expiration_date":   v.ExpirationDate,
+			"test_dns_hostname": v.TestDnsHostname,
+			"token":             v.Token,
+			"warnings":          warningsVal,
+		})
+
+	return objVal, diags
+}
+
+func (v DevelopmentTestAccessValue) Equal(o attr.Value) bool {
+	other, ok := o.(DevelopmentTestAccessValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.ExpirationDate.Equal(other.ExpirationDate) {
+		return false
+	}
+
+	if !v.TestDnsHostname.Equal(other.TestDnsHostname) {
+		return false
+	}
+
+	if !v.Token.Equal(other.Token) {
+		return false
+	}
+
+	if !v.Warnings.Equal(other.Warnings) {
+		return false
+	}
+
+	return true
+}
+
+func (v DevelopmentTestAccessValue) Type(ctx context.Context) attr.Type {
+	return DevelopmentTestAccessType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v DevelopmentTestAccessValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"expiration_date":   basetypes.StringType{},
+		"test_dns_hostname": basetypes.StringType{},
+		"token":             basetypes.StringType{},
+		"warnings": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+	}
 }
 
 var _ basetypes.ObjectTypable = ProfileType{}

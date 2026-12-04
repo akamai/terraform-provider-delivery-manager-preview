@@ -18,8 +18,8 @@ func CustomRuleSetResourceSchema(ctx context.Context) schema.Schema {
 			"additional_group_ids": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
-				Description:         "Lists all group assignments for a workspace.\n",
-				MarkdownDescription: "Lists all group assignments for a workspace.\n",
+				Description:         "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
+				MarkdownDescription: "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(0),
 				},
@@ -36,7 +36,7 @@ func CustomRuleSetResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
 			},
 			"rule_set_name": schema.StringAttribute{
-				Required:            true,
+				Optional:            true,
 				Description:         "Name of your custom rule set, unique within an environment and workspace. You can't modify it after you initially create it with a [POST](ref:post-create-custom-rules) request.\n",
 				MarkdownDescription: "Name of your custom rule set, unique within an environment and workspace. You can't modify it after you initially create it with a [POST](ref:post-create-custom-rules) request.\n",
 			},

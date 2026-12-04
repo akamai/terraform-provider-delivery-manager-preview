@@ -22,13 +22,18 @@ func WorkspaceDataSourceSchema(ctx context.Context) schema.Schema {
 			"additional_group_ids": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Computed:            true,
-				Description:         "Lists all group assignments for a workspace.\n",
-				MarkdownDescription: "Lists all group assignments for a workspace.\n",
+				Description:         "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
+				MarkdownDescription: "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
 			},
 			"contract_id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Unique identifier for the contract, linking to billing or licensing agreements.\n",
 				MarkdownDescription: "Unique identifier for the contract, linking to billing or licensing agreements.\n",
+			},
+			"created_by": schema.StringAttribute{
+				Computed:            true,
+				Description:         "User identifier for the person who created the workspace.\n",
+				MarkdownDescription: "User identifier for the person who created the workspace.\n",
 			},
 			"created_time": schema.StringAttribute{
 				Computed:            true,
@@ -37,8 +42,8 @@ func WorkspaceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"default_group_id": schema.StringAttribute{
 				Computed:            true,
-				Description:         "A unique identifier for a group that organizes workspaces.\n",
-				MarkdownDescription: "A unique identifier for a group that organizes workspaces.\n",
+				Description:         "A unique identifier for a group that controls access to workspace components. You configure groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api).\n",
+				MarkdownDescription: "A unique identifier for a group that controls access to workspace components. You configure groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api).\n",
 			},
 			"description": schema.StringAttribute{
 				Computed:            true,
@@ -47,8 +52,13 @@ func WorkspaceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"display_name": schema.StringAttribute{
 				Computed:            true,
-				Description:         "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\n",
-				MarkdownDescription: "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\n",
+				Description:         "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\nIf no `workspaceName` is provided one will be created from `displayName`.\n",
+				MarkdownDescription: "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\nIf no `workspaceName` is provided one will be created from `displayName`.\n",
+			},
+			"modified_by": schema.StringAttribute{
+				Computed:            true,
+				Description:         "User identifier for the person who last modified the workspace.\n",
+				MarkdownDescription: "User identifier for the person who last modified the workspace.\n",
 			},
 			"modified_time": schema.StringAttribute{
 				Computed:            true,
@@ -79,10 +89,12 @@ type WorkspaceModel struct {
 	Actions            types.List   `tfsdk:"actions"`
 	AdditionalGroupIds types.List   `tfsdk:"additional_group_ids"`
 	ContractId         types.String `tfsdk:"contract_id"`
+	CreatedBy          types.String `tfsdk:"created_by"`
 	CreatedTime        types.String `tfsdk:"created_time"`
 	DefaultGroupId     types.String `tfsdk:"default_group_id"`
 	Description        types.String `tfsdk:"description"`
 	DisplayName        types.String `tfsdk:"display_name"`
+	ModifiedBy         types.String `tfsdk:"modified_by"`
 	ModifiedTime       types.String `tfsdk:"modified_time"`
 	ProductId          types.String `tfsdk:"product_id"`
 	Tags               types.List   `tfsdk:"tags"`

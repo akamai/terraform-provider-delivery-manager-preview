@@ -92,13 +92,13 @@ func ActivationResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"network": schema.StringAttribute{
 				Required:            true,
-				Description:         "The network you activate on, either `AKAMAI_STAGING` for an isolated test network that mirrors the final deployment, or `AKAMAI_PRODUCTION` for the public-facing network, handling live traffic for your application or service. `AKAMAI_EPHEMERAL` only applies to activations of environments with the `DEV_TEST` profile.\n",
-				MarkdownDescription: "The network you activate on, either `AKAMAI_STAGING` for an isolated test network that mirrors the final deployment, or `AKAMAI_PRODUCTION` for the public-facing network, handling live traffic for your application or service. `AKAMAI_EPHEMERAL` only applies to activations of environments with the `DEV_TEST` profile.\n",
+				Description:         "The network you activate on, either `AKAMAI_STAGING` for an isolated test network that mirrors the final deployment, or `AKAMAI_PRODUCTION` for the public-facing network, handling live traffic for your application or service. `AKAMAI_DEVELOPMENT` only applies to activations of environments with the `DEVELOPMENT` profile.\n",
+				MarkdownDescription: "The network you activate on, either `AKAMAI_STAGING` for an isolated test network that mirrors the final deployment, or `AKAMAI_PRODUCTION` for the public-facing network, handling live traffic for your application or service. `AKAMAI_DEVELOPMENT` only applies to activations of environments with the `DEVELOPMENT` profile.\n",
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						"AKAMAI_STAGING",
 						"AKAMAI_PRODUCTION",
-						"AKAMAI_EPHEMERAL",
+						"AKAMAI_DEVELOPMENT",
 					),
 				},
 			},
