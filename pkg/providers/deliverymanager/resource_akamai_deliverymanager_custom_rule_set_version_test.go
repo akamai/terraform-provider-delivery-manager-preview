@@ -5,7 +5,6 @@ package deliverymanager
 
 import (
 	"encoding/json"
-	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -29,11 +28,11 @@ func TestResCustomRuleSetVersion_BasicLifecycle(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsvCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": 1})
+			writeMockJSON(t, w, map[string]any{"version": 1})
 		}).
 		On(http.MethodGet, rsvPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
@@ -70,11 +69,11 @@ func TestResCustomRuleSetVersion_DeleteIsNoOp(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsvCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": 1})
+			writeMockJSON(t, w, map[string]any{"version": 1})
 		}).
 		On(http.MethodGet, rsvPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
@@ -108,18 +107,18 @@ func TestResCustomRuleSetVersion_UpdateCreatesNewVersion(t *testing.T) {
 			postCallCount++
 			version := postCallCount // version 1 on create, version 2 on update
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": version})
+			writeMockJSON(t, w, map[string]any{"version": version})
 		}).
 		On(http.MethodGet, rsvPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
 		}).
 		On(http.MethodGet, rsvPath2, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 2,
 				"rules":   []any{map[string]any{"name": "updated"}},
 			})
@@ -168,11 +167,11 @@ func TestResCustomRuleSetVersion_ReuseVersions(t *testing.T) {
 			postCallCount++
 			// API always returns version 1 for identical rules (reuseVersions semantics)
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": 1})
+			writeMockJSON(t, w, map[string]any{"version": 1})
 		}).
 		On(http.MethodGet, rsvPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
@@ -207,22 +206,22 @@ func TestResCustomRuleSetVersion_ForceReplace(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsvCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": 1})
+			writeMockJSON(t, w, map[string]any{"version": 1})
 		}).
 		On(http.MethodGet, rsvPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
 		}).
 		On(http.MethodPost, rsvNewCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": 1})
+			writeMockJSON(t, w, map[string]any{"version": 1})
 		}).
 		On(http.MethodGet, rsvNewPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
@@ -260,14 +259,16 @@ func TestResCustomRuleSetVersion_PostBodyExcludesPathParams(t *testing.T) {
 
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsvCollectionPath, func(w http.ResponseWriter, r *http.Request) {
-			bodyBytes, _ := io.ReadAll(r.Body)
-			json.Unmarshal(bodyBytes, &capturedBody)
+			if !assert.NoError(t, json.NewDecoder(r.Body).Decode(&capturedBody)) {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": 1})
+			writeMockJSON(t, w, map[string]any{"version": 1})
 		}).
 		On(http.MethodGet, rsvPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
@@ -299,18 +300,18 @@ func TestResCustomRuleSetVersion_UpdatePostContainsReuseVersionsParam(t *testing
 			capturedRequestURI = r.URL.RequestURI()
 			postCallCount++
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"version": postCallCount})
+			writeMockJSON(t, w, map[string]any{"version": postCallCount})
 		}).
 		On(http.MethodGet, rsvPath1, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 1,
 				"rules":   []any{map[string]any{"name": "cache"}},
 			})
 		}).
 		On(http.MethodGet, rsvPath2, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"version": 2,
 				"rules":   []any{map[string]any{"name": "updated"}},
 			})

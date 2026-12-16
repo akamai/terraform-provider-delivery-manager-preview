@@ -4,7 +4,10 @@ package datasource_workspace
 
 import (
 	"context"
+	"regexp"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -52,8 +55,8 @@ func WorkspaceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"display_name": schema.StringAttribute{
 				Computed:            true,
-				Description:         "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\nIf no `workspaceName` is provided one will be created from `displayName`.\n",
-				MarkdownDescription: "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\nIf no `workspaceName` is provided one will be created from `displayName`.\n",
+				Description:         "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`. If no `workspaceName` is provided one will be created from `displayName`.\n",
+				MarkdownDescription: "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`. If no `workspaceName` is provided one will be created from `displayName`.\n",
 			},
 			"modified_by": schema.StringAttribute{
 				Computed:            true,
@@ -78,8 +81,11 @@ func WorkspaceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_name": schema.StringAttribute{
 				Required:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}

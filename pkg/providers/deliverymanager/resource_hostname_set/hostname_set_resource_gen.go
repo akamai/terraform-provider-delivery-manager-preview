@@ -26,27 +26,36 @@ func HostnameSetResourceSchema(ctx context.Context) schema.Schema {
 					listvalidator.SizeAtLeast(0),
 				},
 			},
+			"description": schema.StringAttribute{
+				Optional: true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(4000),
+				},
+			},
 			"display_name": schema.StringAttribute{
 				Optional:            true,
 				Description:         "Name of the service hostname set visible in the Control Center application. You can change this value without affecting the `hostnameSetName`.\n",
 				MarkdownDescription: "Name of the service hostname set visible in the Control Center application. You can change this value without affecting the `hostnameSetName`.\n",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(255),
+					stringvalidator.LengthAtMost(500),
 				},
 			},
 			"hostname_set_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the service hostname set that uniquely identifies it within a workspace.",
-				MarkdownDescription: "Name of the service hostname set that uniquely identifies it within a workspace.",
+				Description:         "Name of the service hostname set that uniquely identifies it within a workspace.\n",
+				MarkdownDescription: "Name of the service hostname set that uniquely identifies it within a workspace.\n",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(255),
-					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9-]+$"), ""),
+					stringvalidator.LengthBetween(2, 600),
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
 				},
 			},
 			"workspace_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}
@@ -54,6 +63,7 @@ func HostnameSetResourceSchema(ctx context.Context) schema.Schema {
 
 type HostnameSetModel struct {
 	AdditionalGroupIds types.List   `tfsdk:"additional_group_ids"`
+	Description        types.String `tfsdk:"description"`
 	DisplayName        types.String `tfsdk:"display_name"`
 	HostnameSetName    types.String `tfsdk:"hostname_set_name"`
 	WorkspaceName      types.String `tfsdk:"workspace_name"`

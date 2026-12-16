@@ -1,3 +1,6 @@
+//go:build !PULSAR
+// +build !PULSAR
+
 package client
 
 import (

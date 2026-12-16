@@ -31,7 +31,6 @@ func computeObjectTypes(ctx context.Context, attribute schema.Attribute) map[str
 			case schema.ListNestedAttribute:
 				tflog.Info(ctx, fmt.Sprintf("Found list nested attribute %s %v", k, vt))
 				nestedAttrTypes := make(map[string]attr.Type)
-				// TODO: can we do this with recursion somehow?
 				for kk, vv := range vt.GetNestedObject().GetAttributes() {
 					switch vvt := vv.(type) {
 					case schema.StringAttribute:
@@ -60,7 +59,7 @@ func computeObjectTypes(ctx context.Context, attribute schema.Attribute) map[str
 		return attrTypes
 
 	default:
-		tflog.Error(ctx, fmt.Sprintf("TODO, implement %T", attrType))
+		tflog.Error(ctx, fmt.Sprintf("Unsupported attribute type %T - this may cause data loss", attrType))
 		return nil
 	}
 }

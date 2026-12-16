@@ -5,6 +5,7 @@ package resource_workspace_variable_set_version
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -27,13 +28,16 @@ func WorkspaceVariableSetVersionResourceSchema(ctx context.Context) schema.Schem
 					Attributes: map[string]schema.Attribute{
 						"data_type": schema.StringAttribute{
 							Optional:            true,
-							Description:         "The data types supported by variables.\n",
-							MarkdownDescription: "The data types supported by variables.\n",
+							Description:         "The declared value type of a variable. Runtime variables support only `STRING`; build-time variables support `STRING`, `INTEGER`, `BOOLEAN`, `DURATION`, `NETSTORAGE`, and `CPCODE`. `NETSTORAGE` and `CPCODE` values are JSON objects; the remaining types are scalar values.\n",
+							MarkdownDescription: "The declared value type of a variable. Runtime variables support only `STRING`; build-time variables support `STRING`, `INTEGER`, `BOOLEAN`, `DURATION`, `NETSTORAGE`, and `CPCODE`. `NETSTORAGE` and `CPCODE` values are JSON objects; the remaining types are scalar values.\n",
 							Validators: []validator.String{
 								stringvalidator.OneOf(
 									"STRING",
-									"NUMBER",
+									"INTEGER",
 									"BOOLEAN",
+									"DURATION",
+									"NETSTORAGE",
+									"CPCODE",
 								),
 							},
 						},
@@ -44,8 +48,8 @@ func WorkspaceVariableSetVersionResourceSchema(ctx context.Context) schema.Schem
 						},
 						"security_level": schema.StringAttribute{
 							Required:            true,
-							Description:         "Specifies variable settings to protect sensitive information from accidental exposure. A `VISIBLE` setting returns variables to the client in the `X-Akamai-Session-Info` header, but only if the request includes the `Pragma: akamai-x-get-extracted-values` header. `HIDDEN` doesn't return variables in the `X-Akamai-Session-Info` header even if the debug header is used. `SENSITIVE` is reserved for high-security data, such as personally identifiable information (PII). Sensitive variables can't be sent to end-users through `Set-Cookie` or response header behaviors, and they're not included in custom logging fields. They propagate their attribute to any new variable derived from them.\n",
-							MarkdownDescription: "Specifies variable settings to protect sensitive information from accidental exposure. A `VISIBLE` setting returns variables to the client in the `X-Akamai-Session-Info` header, but only if the request includes the `Pragma: akamai-x-get-extracted-values` header. `HIDDEN` doesn't return variables in the `X-Akamai-Session-Info` header even if the debug header is used. `SENSITIVE` is reserved for high-security data, such as personally identifiable information (PII). Sensitive variables can't be sent to end-users through `Set-Cookie` or response header behaviors, and they're not included in custom logging fields. They propagate their attribute to any new variable derived from them.\n",
+							Description:         "Specifies variable settings to protect sensitive information from accidental exposure. A `VISIBLE` setting returns runtime variables to the client in the `X-Akamai-Session-Info` header, but only if the request includes the `Pragma: akamai-x-get-extracted-values` header. `HIDDEN` doesn't return runtime variables in the `X-Akamai-Session-Info` header even if the debug header is used. `SENSITIVE` is reserved for high-security runtime data, such as personally identifiable information (PII). Build-time variables must use `VISIBLE` because their values are resolved into the compiled configuration.\n",
+							MarkdownDescription: "Specifies variable settings to protect sensitive information from accidental exposure. A `VISIBLE` setting returns runtime variables to the client in the `X-Akamai-Session-Info` header, but only if the request includes the `Pragma: akamai-x-get-extracted-values` header. `HIDDEN` doesn't return runtime variables in the `X-Akamai-Session-Info` header even if the debug header is used. `SENSITIVE` is reserved for high-security runtime data, such as personally identifiable information (PII). Build-time variables must use `VISIBLE` because their values are resolved into the compiled configuration.\n",
 							Validators: []validator.String{
 								stringvalidator.OneOf(
 									"VISIBLE",
@@ -74,8 +78,8 @@ func WorkspaceVariableSetVersionResourceSchema(ctx context.Context) schema.Schem
 						},
 						"variable_type": schema.StringAttribute{
 							Required:            true,
-							Description:         "Specifies when the variable evaluates. `BUILD_TIME` variables evaluate during compilation, while `RUN_TIME` variables evaluate during request processing.\n",
-							MarkdownDescription: "Specifies when the variable evaluates. `BUILD_TIME` variables evaluate during compilation, while `RUN_TIME` variables evaluate during request processing.\n",
+							Description:         "Specifies when the variable evaluates. `BUILD_TIME` variables resolve to literal values during compilation; `RUN_TIME` variables resolve during request processing.\n",
+							MarkdownDescription: "Specifies when the variable evaluates. `BUILD_TIME` variables resolve to literal values during compilation; `RUN_TIME` variables resolve during request processing.\n",
 							Validators: []validator.String{
 								stringvalidator.OneOf(
 									"BUILD_TIME",
@@ -85,8 +89,8 @@ func WorkspaceVariableSetVersionResourceSchema(ctx context.Context) schema.Schem
 						},
 						"variable_value": schema.StringAttribute{
 							Required:            true,
-							Description:         "The initial value for the variable. This value may be overridden in specific environments.\n",
-							MarkdownDescription: "The initial value for the variable. This value may be overridden in specific environments.\n",
+							Description:         "The initial value for the variable (STRING, INTEGER, BOOLEAN, DURATION, NETSTORAGE, or CPCODE depending on data_type).\n",
+							MarkdownDescription: "The initial value for the variable (STRING, INTEGER, BOOLEAN, DURATION, NETSTORAGE, or CPCODE depending on data_type).\n",
 						},
 					},
 					CustomType: VariableSetType{
@@ -106,8 +110,11 @@ func WorkspaceVariableSetVersionResourceSchema(ctx context.Context) schema.Schem
 			},
 			"workspace_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}

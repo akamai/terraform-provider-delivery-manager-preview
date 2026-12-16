@@ -28,6 +28,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/x509"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -188,7 +189,7 @@ func (r *Request) WriteTo(w io.Writer) (int64, error) {
 		return 0, err
 	}
 	if c, ok := body.(io.Closer); ok {
-		defer c.Close()
+		defer func() { _ = c.Close() }()
 	}
 	return io.Copy(w, body)
 }
@@ -209,7 +210,7 @@ func getBodyReaderAndContentLength(rawBody interface{}) (ReaderFunc, int64, erro
 			contentLength = int64(lr.Len())
 		}
 		if c, ok := tmp.(io.Closer); ok {
-			c.Close()
+			_ = c.Close()
 		}
 
 	case func() (io.Reader, error):
@@ -222,7 +223,7 @@ func getBodyReaderAndContentLength(rawBody interface{}) (ReaderFunc, int64, erro
 			contentLength = int64(lr.Len())
 		}
 		if c, ok := tmp.(io.Closer); ok {
-			c.Close()
+			_ = c.Close()
 		}
 
 	// If a regular byte slice, we can read it over and over via new
@@ -504,7 +505,8 @@ func baseRetryPolicy(resp *http.Response, err error) (bool, error) {
 			if notTrustedErrorRe.MatchString(v.Error()) {
 				return false, v
 			}
-			if _, ok := v.Err.(x509.UnknownAuthorityError); ok {
+			var unknownAuthority x509.UnknownAuthorityError
+			if errors.As(v.Err, &unknownAuthority) {
 				return false, v
 			}
 		}
@@ -792,7 +794,7 @@ func (c *Client) Do(req *Request) (*http.Response, error) {
 
 // Try to read the response body so we can reuse this connection.
 func (c *Client) drainBody(body io.ReadCloser) {
-	defer body.Close()
+	defer func() { _ = body.Close() }()
 	_, err := io.Copy(io.Discard, io.LimitReader(body, respReadLimit))
 	if err != nil {
 		if c.logger() != nil {

@@ -1,6 +1,8 @@
 Terraform provider for Akamai Delivery Manager 
 ========================================
 
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-blue.svg)](LICENSE)
+
 NOTE: This Delivery Manager provider is a preview implementation. It may be changed or removed in a future release.
 
 
@@ -9,7 +11,7 @@ Use the Delivery Manager Provider to manage and provision your Akamai Delivery M
 ## Requirements
 
 - [Terraform](https://developer.hashicorp.com/terraform) 1.0.x or newer (tested up to 1.13.5)
-- Go 1.24 or newer (for building from source)
+- Go 1.25.12 or newer (for building from source)
 
 ## Installation
 
@@ -51,10 +53,10 @@ Example `.edgerc` (replace values with your downloaded credentials):
 
 ```ini
 [default]
-client_secret = C113nt53KR3TN6N90yVuAgICxIRwsObLi0E67/N8eRN=
-host = akab-h05tnam3wl42son7nktnlnnx-kbob3i3v.luna.akamaiapis.net
-access_token = akab-acc35t0k3nodujqunph3w7hzp7-gtm6ij
-client_token = akab-c113ntt0k3n4qtari252bfxxbsl-yvsdj
+client_secret = <client-secret>
+host = <edgegrid-api-host>
+access_token = <access-token>
+client_token = <client-token>
 ```
 
 Save your credentials as an EdgeGrid resource file named `.edgerc` in your local home directory:
@@ -81,6 +83,8 @@ provider "akamai" {
 
 ## Resources
 
+See the [provider documentation](docs/) and [Terraform examples](examples/) for this preview.
+
 | Resource | Description |
 |---|---|
 | `akamai_deliverymanager_workspace` | Manages a Delivery Manager workspace |
@@ -90,7 +94,7 @@ provider "akamai" {
 | `akamai_deliverymanager_environment_version` | Manages versioned snapshots of an environment |
 | `akamai_deliverymanager_custom_rule_set` | Manages a custom rule set within an environment |
 | `akamai_deliverymanager_custom_rule_set_version` | Manages versioned snapshots of a custom rule set |
-| `akamai_deliverymanager_activation` | Manages activations with async polling until `ACTIVE` status |
+| `akamai_deliverymanager_active_state` | Manages the active environment version and hostname sets on a network |
 | `akamai_deliverymanager_edge_hostname` | Manages an edge hostname |
 
 ## Data Sources
@@ -106,7 +110,7 @@ provider "akamai" {
 
 ### Prerequisites
 
-- [Go](https://golang.org/) 1.24 or newer
+- [Go](https://go.dev/dl/) 1.25.12 or newer
 - GNU Make
 
 ### Compile the provider binary
@@ -199,3 +203,11 @@ func TestMyResource(t *testing.T) {
 ```
 
 The `mockHandler` records every call made; use `handler.Calls()` and `handler.CallCount()` to assert expected interactions.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and pull request guidance.
+
+## License
+
+This provider is licensed under the Mozilla Public License 2.0. See [LICENSE](LICENSE).

@@ -13,9 +13,12 @@ const envPath = "/delivery-manager/v1/workspaces/test-workspace/environments/tes
 
 func envBody(withTestAccess bool) map[string]any {
 	body := map[string]any{
-		"environmentName": "test-env",
-		"workspaceName":   "test-workspace",
-		"profile":         map[string]any{"useCase": "DEVELOPMENT"},
+		"environmentName":         "test-env",
+		"workspaceName":           "test-workspace",
+		"profile":                 map[string]any{"useCase": "DEVELOPMENT"},
+		"environmentFileId":       "8888",
+		"purgeCacheTag":           "akamai-environment-8888",
+		"defaultEnhancedDebugKey": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 	}
 	if withTestAccess {
 		body["developmentTestAccess"] = map[string]any{
@@ -28,6 +31,14 @@ func envBody(withTestAccess bool) map[string]any {
 	return body
 }
 
+// TestResEnvironment_DevelopmentTestAccess verifies the behaviour of the managed
+// environment resource with regard to developmentTestAccess.
+//
+// Since release 26.11 development_test_access is no longer part of the
+// akamai_deliverymanager_environment resource schema (it is still exposed by the
+// data source, see TestDatasourceEnvironment_DevelopmentTestAccess). The resource must
+// therefore never send it to the API and must tolerate the API returning it, without
+// storing it in state.
 func TestResEnvironment_DevelopmentTestAccess(t *testing.T) {
 	for name, withAccess := range map[string]bool{"present": true, "absent": false} {
 		t.Run(name, func(t *testing.T) {
@@ -39,27 +50,29 @@ func TestResEnvironment_DevelopmentTestAccess(t *testing.T) {
 						t.Errorf("computed developmentTestAccess must not be sent in the request body")
 					}
 					w.WriteHeader(http.StatusCreated)
-					json.NewEncoder(w).Encode(envBody(false))
+					writeMockJSON(t, w, envBody(false))
 				}).
 				On(http.MethodGet, envPath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusOK)
-					json.NewEncoder(w).Encode(envBody(withAccess))
+					writeMockJSON(t, w, envBody(withAccess))
 				}).
 				On(http.MethodDelete, envPath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusNoContent)
 				})
 
 			const res = "akamai_deliverymanager_environment.test"
-			checks := []resource.TestCheckFunc{resource.TestCheckResourceAttr(res, "environment_name", "test-env")}
-			if withAccess {
-				checks = append(checks,
-					resource.TestCheckResourceAttr(res, "development_test_access.token", "jwt-token"),
-					resource.TestCheckResourceAttr(res, "development_test_access.expiration_date", "2026-12-31T23:59:59Z"),
-					resource.TestCheckResourceAttr(res, "development_test_access.test_dns_hostname", "test.example.edgekey-staging.net"),
-					resource.TestCheckResourceAttr(res, "development_test_access.warnings.0", "hostname may be unreliable"),
-				)
-			} else {
-				checks = append(checks, resource.TestCheckNoResourceAttr(res, "development_test_access.token"))
+			// development_test_access is not part of the resource schema anymore, so it must
+			// never show up in state, whether or not the API returns it.
+			checks := []resource.TestCheckFunc{
+				resource.TestCheckResourceAttr(res, "environment_name", "test-env"),
+				// Computed-only fields are populated by the GET that follows the POST.
+				resource.TestCheckResourceAttr(res, "environment_file_id", "8888"),
+				resource.TestCheckResourceAttr(res, "purge_cache_tag", "akamai-environment-8888"),
+				resource.TestCheckResourceAttr(res, "default_enhanced_debug_key", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"),
+				resource.TestCheckNoResourceAttr(res, "development_test_access.token"),
+				resource.TestCheckNoResourceAttr(res, "development_test_access.expiration_date"),
+				resource.TestCheckNoResourceAttr(res, "development_test_access.test_dns_hostname"),
+				resource.TestCheckNoResourceAttr(res, "development_test_access.warnings.0"),
 			}
 
 			useMockServer(t, handler, func() {
@@ -79,7 +92,7 @@ func TestDatasourceEnvironment_DevelopmentTestAccess(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodGet, envPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(envBody(true))
+			writeMockJSON(t, w, envBody(true))
 		})
 
 	const ds = "data.akamai_deliverymanager_environment.test"
@@ -93,6 +106,30 @@ func TestDatasourceEnvironment_DevelopmentTestAccess(t *testing.T) {
 					resource.TestCheckResourceAttr(ds, "development_test_access.expiration_date", "2026-12-31T23:59:59Z"),
 					resource.TestCheckResourceAttr(ds, "development_test_access.test_dns_hostname", "test.example.edgekey-staging.net"),
 					resource.TestCheckResourceAttr(ds, "development_test_access.warnings.0", "hostname may be unreliable"),
+				),
+			}},
+		})
+	})
+}
+
+// TestDatasourceEnvironment_DevelopmentTestAccessAbsent covers the API omitting
+// developmentTestAccess (environment without dev test access).
+func TestDatasourceEnvironment_DevelopmentTestAccessAbsent(t *testing.T) {
+	handler := newMockHandler(t).
+		On(http.MethodGet, envPath, func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+			writeMockJSON(t, w, envBody(false))
+		})
+
+	const ds = "data.akamai_deliverymanager_environment.test"
+	useMockServer(t, handler, func() {
+		resource.UnitTest(t, resource.TestCase{
+			ProtoV6ProviderFactories: testutils.NewProtoV6ProviderFactory(NewSubprovider()),
+			Steps: []resource.TestStep{{
+				Config: testutils.LoadFixtureString(t, "testdata/TestDatasourceEnvironment/datasource.tf"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(ds, "environment_name", "test-env"),
+					resource.TestCheckNoResourceAttr(ds, "development_test_access.token"),
 				),
 			}},
 		})

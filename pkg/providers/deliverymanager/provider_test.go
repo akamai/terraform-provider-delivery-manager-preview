@@ -1,6 +1,7 @@
 package deliverymanager
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -27,8 +28,14 @@ func useMockServer(t *testing.T, handler http.Handler, f func()) {
 	server := httptest.NewServer(handler)
 	defer server.Close()
 
-	os.Setenv("ENVIRONMENTS_DEMO_HOST", server.URL)
-	defer os.Unsetenv("ENVIRONMENTS_DEMO_HOST")
+	if err := os.Setenv("ENVIRONMENTS_DEMO_HOST", server.URL); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := os.Unsetenv("ENVIRONMENTS_DEMO_HOST"); err != nil {
+			t.Error(err)
+		}
+	}()
 
 	f()
 }
@@ -43,7 +50,7 @@ type T struct{ *testing.T }
 
 // FailNow overrides testing.T.FailNow() so when a test fails, we see which test had failed before it hangs
 func (t T) FailNow() {
-	t.T.Fatalf("FAIL: %s", t.T.Name())
+	t.Fatalf("FAIL: %s", t.Name())
 }
 
 // mockHandler is a helper type for building mock HTTP responses
@@ -97,15 +104,9 @@ func (m *mockHandler) Calls() []string {
 	return m.calls
 }
 
-// mockJSONResponse writes a JSON response with the given status and body
-func mockJSONResponse(w http.ResponseWriter, status int, body string) {
-	w.WriteHeader(status)
-	w.Write([]byte(body))
-}
-
-// mockFileResponse writes a response with contents from a fixture file
-func mockFileResponse(t *testing.T, w http.ResponseWriter, status int, fixturePath string) {
+func writeMockJSON(t *testing.T, w http.ResponseWriter, body any) {
 	t.Helper()
-	w.WriteHeader(status)
-	w.Write(testutils.LoadFixtureBytes(t, fixturePath))
+	if err := json.NewEncoder(w).Encode(body); err != nil {
+		t.Errorf("write mock JSON response: %v", err)
+	}
 }

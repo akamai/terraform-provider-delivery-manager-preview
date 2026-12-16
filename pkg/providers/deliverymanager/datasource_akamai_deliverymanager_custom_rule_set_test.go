@@ -4,7 +4,6 @@
 package deliverymanager
 
 import (
-	"encoding/json"
 	"net/http"
 	"regexp"
 	"testing"
@@ -21,7 +20,7 @@ func TestDatasourceCustomRuleSet_AllFields(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodGet, dsRuleSetPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"ruleSetName":        "test-ruleset",
 				"displayName":        "Test Rule Set",
 				"description":        "Test description",
@@ -62,7 +61,7 @@ func TestDatasourceCustomRuleSet_NotFound(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodGet, dsRuleSetPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNotFound)
-			json.NewEncoder(w).Encode(map[string]any{"type": "not-found", "title": "Not Found"})
+			writeMockJSON(t, w, map[string]any{"type": "not-found", "title": "Not Found"})
 		})
 
 	useMockServer(t, handler, func() {

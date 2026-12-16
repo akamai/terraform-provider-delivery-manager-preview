@@ -1,7 +1,6 @@
 package deliverymanager
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -13,7 +12,7 @@ func TestDatasourceVariableSetDataTypes(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodGet, "/delivery-manager/v1/variable-set/data-types", func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{"dataTypes": []string{"STRING", "NUMBER", "BOOLEAN"}})
+			writeMockJSON(t, w, map[string]any{"dataTypes": []string{"STRING", "NUMBER", "BOOLEAN"}})
 		})
 
 	useMockServer(t, handler, func() {
@@ -35,7 +34,7 @@ func TestDatasourceVariableSetAkamaiVariables(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodGet, "/delivery-manager/v1/variable-set/akamai-variables", func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{"variables": []map[string]any{
+			writeMockJSON(t, w, map[string]any{"variables": []map[string]any{
 				{"variableName": "AKA_CLIENT_IP", "description": "Client IP address"},
 				{"variableName": "AKA_REQUEST_HOST", "description": "Request host"},
 			}})

@@ -15,9 +15,10 @@ import (
 )
 
 var (
-	_ resource.Resource               = (*environmentVersionResource)(nil)
-	_ resource.ResourceWithConfigure  = (*environmentVersionResource)(nil)
-	_ resource.ResourceWithModifyPlan = (*environmentVersionResource)(nil)
+	_ resource.Resource                   = (*environmentVersionResource)(nil)
+	_ resource.ResourceWithConfigure      = (*environmentVersionResource)(nil)
+	_ resource.ResourceWithModifyPlan     = (*environmentVersionResource)(nil)
+	_ resource.ResourceWithValidateConfig = (*environmentVersionResource)(nil)
 )
 
 type environmentVersionResource struct {
@@ -216,6 +217,32 @@ func (r *environmentVersionResource) ModifyPlan(ctx context.Context, req resourc
 
 	resp.RequiresReplace.Append(path.Root("workspace_name"))
 	resp.RequiresReplace.Append(path.Root("environment_name"))
+}
+
+func (r *environmentVersionResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	tflog.Info(ctx, "VALIDATE CONFIG environment version")
+	var data resource_environment_version.EnvironmentVersionModel
+
+	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// check that object keys in "origins" and "default_rule_set" only contain snake_case identifiers
+
+	if !data.Origins.IsNull() && !data.Origins.IsUnknown() {
+		originData := data.Origins.UnderlyingValue()
+		if !originData.IsUnknown() {
+			validateDynamicValue(path.Root("origins"), originData, "origins", &resp.Diagnostics)
+		}
+	}
+
+	if !data.DefaultRuleSet.IsNull() && !data.DefaultRuleSet.IsUnknown() {
+		defaultRuleSetData := data.DefaultRuleSet.UnderlyingValue()
+		if !defaultRuleSetData.IsUnknown() {
+			validateDynamicValue(path.Root("default_rule_set"), defaultRuleSetData, "default_rule_set", &resp.Diagnostics)
+		}
+	}
 }
 
 const environmentVersionUrlPattern = "/delivery-manager/v1/workspaces/%s/environments/%s/versions"

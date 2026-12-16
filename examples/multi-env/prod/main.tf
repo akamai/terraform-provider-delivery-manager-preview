@@ -65,18 +65,15 @@ resource "akamai_deliverymanager_hostname_set_version" "prod_version" {
   target_environment = akamai_deliverymanager_environment.prod.environment_name
 }
 
-resource "akamai_deliverymanager_activation" "prod_activation" {
-  workspace_name = module.shared.workspace_name
-  network        = "AKAMAI_PRODUCTION"
-  type           = "ACTIVATE_ENVIRONMENT_AND_HOSTNAME_SETS"
+resource "akamai_deliverymanager_active_state" "prod_activation" {
+  workspace_name      = module.shared.workspace_name
+  environment_name    = akamai_deliverymanager_environment_version.prod_version.environment_name
+  environment_version = akamai_deliverymanager_environment_version.prod_version.version
+  network             = "AKAMAI_PRODUCTION"
   hostname_sets = [
     {
       hostname_set_name = akamai_deliverymanager_hostname_set_version.prod_version.hostname_set_name
       version           = akamai_deliverymanager_hostname_set_version.prod_version.version
     }
   ]
-  environment = {
-    environment_name = akamai_deliverymanager_environment_version.prod_version.environment_name
-    version          = akamai_deliverymanager_environment_version.prod_version.version
-  }
 }

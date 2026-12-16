@@ -5,6 +5,7 @@ package resource_edge_hostname
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -104,21 +105,30 @@ func EdgeHostnameResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "An edge hostname is a DNS-based CNAME target that directs end-user traffic to the optimal edge server rather than your origin. It consists of a prefix, usually your service hostname, and an Akamai-specific suffix related to a security level for client-to-edge traffic. For Standard TLS, use the `.edgesuite.net` suffix. For Enhanced TLS, use the `.edgekey.net` suffix. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
 				MarkdownDescription: "An edge hostname is a DNS-based CNAME target that directs end-user traffic to the optimal edge server rather than your origin. It consists of a prefix, usually your service hostname, and an Akamai-specific suffix related to a security level for client-to-edge traffic. For Standard TLS, use the `.edgesuite.net` suffix. For Enhanced TLS, use the `.edgekey.net` suffix. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._-]+$"), ""),
+				},
 			},
 			"https_service_binding": schema.StringAttribute{
-				Computed:            true,
-				Description:         "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
-				MarkdownDescription: "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
+				Optional:            true,
+				Description:         "HTTPS service binding configuration for the edge hostname.",
+				MarkdownDescription: "HTTPS service binding configuration for the edge hostname.",
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"H2",
+						"H3",
+						"H2_AND_H3",
+					),
+				},
 			},
 			"ip_version_behavior": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
-				Description:         "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
-				MarkdownDescription: "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
+				Description:         "Specifies the IP protocols supported by the edge hostname. The recommended value, `IPV6_IPV4_DUALSTACK`, supports IPv4 and IPv6 and is used if you omit this member. `IPV4` supports IPv4 only.\n",
+				MarkdownDescription: "Specifies the IP protocols supported by the edge hostname. The recommended value, `IPV6_IPV4_DUALSTACK`, supports IPv4 and IPv6 and is used if you omit this member. `IPV4` supports IPv4 only.\n",
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						"IPV4",
-						"IPV6",
 						"IPV6_IPV4_DUALSTACK",
 					),
 				},

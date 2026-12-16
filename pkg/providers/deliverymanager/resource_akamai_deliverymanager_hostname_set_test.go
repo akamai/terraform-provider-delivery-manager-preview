@@ -1,7 +1,6 @@
 package deliverymanager
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -31,11 +30,11 @@ func TestResHostnameSet(t *testing.T) {
 			handler := newMockHandler(t).
 				On(http.MethodPost, createPath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusCreated)
-					json.NewEncoder(w).Encode(map[string]any{})
+					writeMockJSON(t, w, map[string]any{})
 				}).
 				On(http.MethodGet, readPath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusOK)
-					json.NewEncoder(w).Encode(map[string]any{})
+					writeMockJSON(t, w, map[string]any{})
 				}).
 				On(http.MethodDelete, deletePath, func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusNoContent)
@@ -68,15 +67,15 @@ func TestResHostnameSet_Update(t *testing.T) {
 		handler := newMockHandler(t).
 			On(http.MethodPost, createPath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusCreated)
-				json.NewEncoder(w).Encode(map[string]any{})
+				writeMockJSON(t, w, map[string]any{})
 			}).
 			On(http.MethodGet, readPath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusOK)
-				json.NewEncoder(w).Encode(map[string]any{})
+				writeMockJSON(t, w, map[string]any{})
 			}).
 			On(http.MethodPut, updatePath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusOK)
-				json.NewEncoder(w).Encode(map[string]any{})
+				writeMockJSON(t, w, map[string]any{})
 			}).
 			On(http.MethodDelete, deletePath, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(http.StatusNoContent)

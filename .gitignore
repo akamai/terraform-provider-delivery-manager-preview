@@ -11,6 +11,16 @@ terraform.tfstate.backup
 tools/bin/
 /bin/*
 
+# Local credentials and Terraform variable values
+.edgerc
+*.edgerc
+.env
+.env.*
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+!*.example.tfvars.json
+
 # local files
 .DS_Store
 /dist

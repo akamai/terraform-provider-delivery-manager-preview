@@ -4,7 +4,10 @@ package datasource_hostname_set
 
 import (
 	"context"
+	"regexp"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -25,6 +28,9 @@ func HostnameSetDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
 				MarkdownDescription: "Additional groups provide a mechanism for cross-team collaboration. You can create these groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api) to grant fine-grained, functional access to secondary teams. These teams can then interact with, view, or test specific components, such as individual environments or rule sets, without owning the underlying infrastructure.\n",
 			},
+			"description": schema.StringAttribute{
+				Computed: true,
+			},
 			"display_name": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Name of the service hostname set visible in the Control Center application. You can change this value without affecting the `hostnameSetName`.\n",
@@ -34,6 +40,9 @@ func HostnameSetDataSourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "Name of the hostname set, unique within a workspace.\n",
 				MarkdownDescription: "Name of the hostname set, unique within a workspace.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"latest_version": schema.Int64Attribute{
 				Computed:            true,
@@ -42,13 +51,16 @@ func HostnameSetDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"latest_version_link": schema.StringAttribute{
 				Computed:            true,
-				Description:         "Relative URL to the latest version of the service hostname set.\nFor example, `/workspaces/my-workspace/hostname-sets/hosts/versions/16`.\n",
-				MarkdownDescription: "Relative URL to the latest version of the service hostname set.\nFor example, `/workspaces/my-workspace/hostname-sets/hosts/versions/16`.\n",
+				Description:         "Relative URL to the latest version of the service hostname set. For example, `/workspaces/my-workspace/hostname-sets/hosts/versions/16`.\n",
+				MarkdownDescription: "Relative URL to the latest version of the service hostname set. For example, `/workspaces/my-workspace/hostname-sets/hosts/versions/16`.\n",
 			},
 			"workspace_name": schema.StringAttribute{
 				Required:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}
@@ -57,6 +69,7 @@ func HostnameSetDataSourceSchema(ctx context.Context) schema.Schema {
 type HostnameSetModel struct {
 	Actions            types.List   `tfsdk:"actions"`
 	AdditionalGroupIds types.List   `tfsdk:"additional_group_ids"`
+	Description        types.String `tfsdk:"description"`
 	DisplayName        types.String `tfsdk:"display_name"`
 	HostnameSetName    types.String `tfsdk:"hostname_set_name"`
 	LatestVersion      types.Int64  `tfsdk:"latest_version"`

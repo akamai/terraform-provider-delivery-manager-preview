@@ -5,6 +5,7 @@ package resource_environment_version
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -24,7 +25,9 @@ func EnvironmentVersionResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"default_rule_set": schema.DynamicAttribute{
-				Optional: true,
+				Optional:            true,
+				Description:         "The default rule set of an environment version. Every field is optional. Each field you leave out falls back to its own default. If you leave out `defaultRuleSet` itself, the environment version inherits your product's default settings. Default settings and inline `rules` apply only if `ruleSetOrder` includes an enabled `default-rule-set` entry with the `INLINE_RULES` namespace. See the [Delivery Manager rules catalog](https://techdocs.akamai.com/delivery-mgr-rules/reference/delivery-manager-rules-api) for your product's default settings and all available behaviors.\n",
+				MarkdownDescription: "The default rule set of an environment version. Every field is optional. Each field you leave out falls back to its own default. If you leave out `defaultRuleSet` itself, the environment version inherits your product's default settings. Default settings and inline `rules` apply only if `ruleSetOrder` includes an enabled `default-rule-set` entry with the `INLINE_RULES` namespace. See the [Delivery Manager rules catalog](https://techdocs.akamai.com/delivery-mgr-rules/reference/delivery-manager-rules-api) for your product's default settings and all available behaviors.\n",
 			},
 			"description": schema.StringAttribute{
 				Optional:            true,
@@ -40,6 +43,9 @@ func EnvironmentVersionResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
 				MarkdownDescription: "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"origins": schema.DynamicAttribute{
 				Optional:            true,
@@ -72,6 +78,10 @@ func EnvironmentVersionResourceSchema(ctx context.Context) schema.Schema {
 							Required:            true,
 							Description:         "Name of your custom rule set, unique within an environment and workspace.\n",
 							MarkdownDescription: "Name of your custom rule set, unique within an environment and workspace.\n",
+							Validators: []validator.String{
+								stringvalidator.LengthBetween(2, 600),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+							},
 						},
 						"version": schema.Int64Attribute{
 							Optional:            true,
@@ -134,8 +144,11 @@ func EnvironmentVersionResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}
