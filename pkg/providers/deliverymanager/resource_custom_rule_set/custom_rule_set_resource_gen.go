@@ -4,8 +4,10 @@ package resource_custom_rule_set
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
@@ -26,19 +28,32 @@ func CustomRuleSetResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"description": schema.StringAttribute{
 				Optional: true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(4000),
+				},
 			},
 			"display_name": schema.StringAttribute{
 				Optional: true,
+				Validators: []validator.String{
+					stringvalidator.LengthAtMost(500),
+				},
 			},
 			"environment_name": schema.StringAttribute{
 				Optional:            true,
 				Description:         "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
 				MarkdownDescription: "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"rule_set_name": schema.StringAttribute{
 				Optional:            true,
 				Description:         "Name of your custom rule set, unique within an environment and workspace. You can't modify it after you initially create it with a [POST](ref:post-create-custom-rules) request.\n",
 				MarkdownDescription: "Name of your custom rule set, unique within an environment and workspace. You can't modify it after you initially create it with a [POST](ref:post-create-custom-rules) request.\n",
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(2, 600),
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"tags": schema.ListAttribute{
 				ElementType:         types.StringType,
@@ -48,8 +63,11 @@ func CustomRuleSetResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}

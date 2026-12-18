@@ -224,8 +224,12 @@ func testClientDo(t *testing.T, body interface{}) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	defer list.Close()
-	go http.Serve(list, handler)
+	defer func() { _ = list.Close() }()
+	go func() {
+		if err := http.Serve(list, handler); err != nil && !errors.Is(err, net.ErrClosed) {
+			t.Errorf("serve test requests: %v", err)
+		}
+	}()
 
 	// Wait again
 	select {
@@ -606,7 +610,7 @@ func TestClient_Get(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 }
 
 func TestClient_RequestLogHook(t *testing.T) {
@@ -664,7 +668,7 @@ func testClientRequestLogHook(t *testing.T, logger interface{}) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if retries < 0 {
 		t.Fatal("Logging hook was not called")
@@ -698,10 +702,10 @@ func testClientResponseLogHook(t *testing.T, l interface{}, buf *bytes.Buffer) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if time.Now().After(passAfter) {
 			w.WriteHeader(200)
-			w.Write([]byte("test_200_body"))
+			_, _ = w.Write([]byte("test_200_body"))
 		} else {
 			w.WriteHeader(500)
-			w.Write([]byte("test_500_body"))
+			_, _ = w.Write([]byte("test_500_body"))
 		}
 	}))
 	defer ts.Close()
@@ -777,7 +781,7 @@ func TestClient_NewRequestWithContext(t *testing.T) {
 func TestClient_RequestWithContext(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
-		w.Write([]byte("test_200_body"))
+		_, _ = w.Write([]byte("test_200_body"))
 	}))
 	defer ts.Close()
 
@@ -991,7 +995,7 @@ func TestClient_Head(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 }
 
 func TestClient_Post(t *testing.T) {
@@ -1029,7 +1033,7 @@ func TestClient_Post(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 }
 
 func TestClient_PostForm(t *testing.T) {
@@ -1070,7 +1074,7 @@ func TestClient_PostForm(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 }
 
 func TestBackoff(t *testing.T) {
@@ -1149,7 +1153,7 @@ func TestClient_BackoffCustom(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if retries != int32(client.RetryMax) {
 		t.Fatalf("expected retries: %d != %d", client.RetryMax, retries)
 	}
@@ -1201,7 +1205,7 @@ func TestClient_RedirectWithBody(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("expected status code 201, got: %d", resp.StatusCode)
@@ -1216,7 +1220,7 @@ func TestClient_RedirectWithBody(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("expected status code 201, got: %d", resp.StatusCode)

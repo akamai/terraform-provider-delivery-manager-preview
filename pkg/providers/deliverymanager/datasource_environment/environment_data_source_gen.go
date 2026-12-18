@@ -5,10 +5,13 @@ package datasource_environment
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -36,6 +39,11 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "A string representing an ISO 8601 timestamp.\n",
 				MarkdownDescription: "A string representing an ISO 8601 timestamp.\n",
 			},
+			"default_enhanced_debug_key": schema.StringAttribute{
+				Computed:            true,
+				Description:         "System-generated, read-only debug key assigned when the environment is created. It stays the same for the life of the environment and can be used as the `debugKey` option of the `enhancedDebug` behavior. You can't set or change this value.\n",
+				MarkdownDescription: "System-generated, read-only debug key assigned when the environment is created. It stays the same for the life of the environment and can be used as the `debugKey` option of the `enhancedDebug` behavior. You can't set or change this value.\n",
+			},
 			"description": schema.StringAttribute{
 				Computed:            true,
 				Description:         "An optional description for the environment version to help you identify its specific purpose.\n",
@@ -50,13 +58,13 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 					"test_dns_hostname": schema.StringAttribute{
 						Computed:            true,
-						Description:         "The computed staging DNS hostname to use as the test request's target/Host header. Not present when it could not be determined; see `warnings`.\n",
-						MarkdownDescription: "The computed staging DNS hostname to use as the test request's target/Host header. Not present when it could not be determined; see `warnings`.\n",
+						Description:         "The computed test DNS hostname to use as the test request's target. It's not present when Delivery Manager can't determine it. See `warnings`.\n",
+						MarkdownDescription: "The computed test DNS hostname to use as the test request's target. It's not present when Delivery Manager can't determine it. See `warnings`.\n",
 					},
 					"token": schema.StringAttribute{
 						Computed:            true,
-						Description:         "The JWT test token issued when the environment was last activated. Include this in the test request's Authorization header.\n",
-						MarkdownDescription: "The JWT test token issued when the environment was last activated. Include this in the test request's Authorization header.\n",
+						Description:         "The JWT test token issued when the environment was last activated. Send it as the value of the `Akamai-Env-Target` header on your test request. To revoke it and issue a replacement, run [Replace an environment access token](ref:post-environment-token).\n",
+						MarkdownDescription: "The JWT test token issued when the environment was last activated. Send it as the value of the `Akamai-Env-Target` header on your test request. To revoke it and issue a replacement, run [Replace an environment access token](ref:post-environment-token).\n",
 					},
 					"warnings": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -71,23 +79,31 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "Test access details for an active DEVELOPMENT environment: the persisted test token and its expiration, a computed staging DNS hostname you can use to send spoofed (Host header) test requests, and any warnings about the test hostname's reliability. Only present for environments with the `DEVELOPMENT` profile that currently have an active version.\n",
-				MarkdownDescription: "Test access details for an active DEVELOPMENT environment: the persisted test token and its expiration, a computed staging DNS hostname you can use to send spoofed (Host header) test requests, and any warnings about the test hostname's reliability. Only present for environments with the `DEVELOPMENT` profile that currently have an active version.\n",
+				Description:         "Test access details for an active `DEVELOPMENT` environment. It specifies the persisted test token and its expiration, a computed test DNS hostname you can use to send requests, and any warnings about the test hostname's reliability. It's present only for environments with the `DEVELOPMENT` profile that currently have an active version.\n\nBefore relying on these values, check `targetDevTestEnvironments` in [Get a service hostname set version](ref:get-hostname-set-version) data to confirm that a service hostname set version routes to this environment and is active on the `AKAMAI_STAGING` network. Environments and service hostname sets activate independently, so an environment can be active while nothing routes test traffic to it.\n",
+				MarkdownDescription: "Test access details for an active `DEVELOPMENT` environment. It specifies the persisted test token and its expiration, a computed test DNS hostname you can use to send requests, and any warnings about the test hostname's reliability. It's present only for environments with the `DEVELOPMENT` profile that currently have an active version.\n\nBefore relying on these values, check `targetDevTestEnvironments` in [Get a service hostname set version](ref:get-hostname-set-version) data to confirm that a service hostname set version routes to this environment and is active on the `AKAMAI_STAGING` network. Environments and service hostname sets activate independently, so an environment can be active while nothing routes test traffic to it.\n",
 			},
 			"display_name": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Name of the environment visible in the Control Center application. You can change this value without affecting the `environmentName`.\n",
 				MarkdownDescription: "Name of the environment visible in the Control Center application. You can change this value without affecting the `environmentName`.\n",
 			},
+			"environment_file_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "System assigned identifier for the environment, matching the identifier of the file that will be deployed to the CDN.  Use this value when another Akamai system asks you to identify the environment, for example when purging content for a list of environments.  This identifier also appears in log lines for debugging.  Use `workspaceName` and `environmentName` to identify the environment in Delivery Manager's own operations.",
+				MarkdownDescription: "System assigned identifier for the environment, matching the identifier of the file that will be deployed to the CDN.  Use this value when another Akamai system asks you to identify the environment, for example when purging content for a list of environments.  This identifier also appears in log lines for debugging.  Use `workspaceName` and `environmentName` to identify the environment in Delivery Manager's own operations.",
+			},
 			"environment_name": schema.StringAttribute{
 				Required:            true,
 				Description:         "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
 				MarkdownDescription: "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"file_id": schema.StringAttribute{
 				Computed:            true,
-				Description:         "System assigned identifier that corresponds to the file that will be deployed to the CDN.  This identifier will appear in log lines for debugging.",
-				MarkdownDescription: "System assigned identifier that corresponds to the file that will be deployed to the CDN.  This identifier will appear in log lines for debugging.",
+				Description:         "System assigned identifier that corresponds to the file that will be deployed to the CDN.  This identifier will appear in log lines for debugging.  Deprecated in favor of `environmentFileId`, which carries the same value.",
+				MarkdownDescription: "System assigned identifier that corresponds to the file that will be deployed to the CDN.  This identifier will appear in log lines for debugging.  Deprecated in favor of `environmentFileId`, which carries the same value.",
 			},
 			"latest_version": schema.Int64Attribute{
 				Computed:            true,
@@ -103,8 +119,8 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 				Attributes: map[string]schema.Attribute{
 					"use_case": schema.StringAttribute{
 						Computed:            true,
-						Description:         "The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEVELOPMENT` profile works for development and testing purposes. You can have several environments with the `DEVELOPMENT` profile active in a workspace at a time. For the ephemeral `DEVELOPMENT` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments. The `TESTING` profile behaves like `PRODUCTION` — it has access to staging and production networks — except you can have several environments with the `TESTING` profile in a workspace at a time.\n",
-						MarkdownDescription: "The profile's use case, which determines the default settings for environments created with this profile. The `PRODUCTION` profile serves live traffic and represents a permanent environment with access to staging and production networks. You can only have one environment with the `PRODUCTION` profile in a workspace. The `DEVELOPMENT` profile works for development and testing purposes. You can have several environments with the `DEVELOPMENT` profile active in a workspace at a time. For the ephemeral `DEVELOPMENT` profile, you can set an expiry time to automatically deactivate short-lived, non-production environments. The `TESTING` profile behaves like `PRODUCTION` — it has access to staging and production networks — except you can have several environments with the `TESTING` profile in a workspace at a time.\n",
+						Description:         "The profile's use case, which determines the environment's target networks, routing, and persistence. You choose it when you create the environment and can't change it later.\n",
+						MarkdownDescription: "The profile's use case, which determines the environment's target networks, routing, and persistence. You choose it when you create the environment and can't change it later.\n",
 					},
 				},
 				CustomType: ProfileType{
@@ -113,8 +129,13 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "A profile defines a blueprint for environments, establishing core settings such as persistence, routing, network targets, and history retention. It also allows you to adjust key options, including change management and expiration policies.\n",
-				MarkdownDescription: "A profile defines a blueprint for environments, establishing core settings such as persistence, routing, network targets, and history retention. It also allows you to adjust key options, including change management and expiration policies.\n",
+				Description:         "A profile defines a blueprint for environments, establishing core settings such as persistence, routing, network targets, and history retention.\n",
+				MarkdownDescription: "A profile defines a blueprint for environments, establishing core settings such as persistence, routing, network targets, and history retention.\n",
+			},
+			"purge_cache_tag": schema.StringAttribute{
+				Computed:            true,
+				Description:         "Cache tag that identifies all content served by this environment.  Pass this value to the Fast Purge API to purge the entire environment.",
+				MarkdownDescription: "Cache tag that identifies all content served by this environment.  Pass this value to the Fast Purge API to purge the entire environment.",
 			},
 			"tags": schema.ListAttribute{
 				ElementType:         types.StringType,
@@ -124,27 +145,33 @@ func EnvironmentDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_name": schema.StringAttribute{
 				Required:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}
 }
 
 type EnvironmentModel struct {
-	Actions               types.List                 `tfsdk:"actions"`
-	AdditionalGroupIds    types.List                 `tfsdk:"additional_group_ids"`
-	CreatedTime           types.String               `tfsdk:"created_time"`
-	Description           types.String               `tfsdk:"description"`
-	DevelopmentTestAccess DevelopmentTestAccessValue `tfsdk:"development_test_access"`
-	DisplayName           types.String               `tfsdk:"display_name"`
-	EnvironmentName       types.String               `tfsdk:"environment_name"`
-	FileId                types.String               `tfsdk:"file_id"`
-	LatestVersion         types.Int64                `tfsdk:"latest_version"`
-	ModifiedTime          types.String               `tfsdk:"modified_time"`
-	Profile               ProfileValue               `tfsdk:"profile"`
-	Tags                  types.List                 `tfsdk:"tags"`
-	WorkspaceName         types.String               `tfsdk:"workspace_name"`
+	Actions                 types.List                 `tfsdk:"actions"`
+	AdditionalGroupIds      types.List                 `tfsdk:"additional_group_ids"`
+	CreatedTime             types.String               `tfsdk:"created_time"`
+	DefaultEnhancedDebugKey types.String               `tfsdk:"default_enhanced_debug_key"`
+	Description             types.String               `tfsdk:"description"`
+	DevelopmentTestAccess   DevelopmentTestAccessValue `tfsdk:"development_test_access"`
+	DisplayName             types.String               `tfsdk:"display_name"`
+	EnvironmentFileId       types.String               `tfsdk:"environment_file_id"`
+	EnvironmentName         types.String               `tfsdk:"environment_name"`
+	FileId                  types.String               `tfsdk:"file_id"`
+	LatestVersion           types.Int64                `tfsdk:"latest_version"`
+	ModifiedTime            types.String               `tfsdk:"modified_time"`
+	Profile                 ProfileValue               `tfsdk:"profile"`
+	PurgeCacheTag           types.String               `tfsdk:"purge_cache_tag"`
+	Tags                    types.List                 `tfsdk:"tags"`
+	WorkspaceName           types.String               `tfsdk:"workspace_name"`
 }
 
 var _ basetypes.ObjectTypable = DevelopmentTestAccessType{}

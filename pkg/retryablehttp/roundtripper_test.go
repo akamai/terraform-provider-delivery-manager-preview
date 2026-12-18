@@ -65,7 +65,7 @@ func TestRoundTripper_RoundTrip(t *testing.T) {
 			w.WriteHeader(404)
 		} else {
 			w.WriteHeader(200)
-			w.Write([]byte("success!"))
+			_, _ = w.Write([]byte("success!"))
 		}
 	}))
 	defer ts.Close()
@@ -82,7 +82,7 @@ func TestRoundTripper_RoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	// Check the response to ensure the client behaved as expected.
 	if resp.StatusCode != 200 {

@@ -5,6 +5,7 @@ package resource_hostname_set_version
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -27,6 +28,9 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "Name of the hostname set, unique within a workspace.\n",
 				MarkdownDescription: "Name of the hostname set, unique within a workspace.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"hostnames": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -60,6 +64,9 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 									Optional:            true,
 									Description:         "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
 									MarkdownDescription: "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
+									Validators: []validator.String{
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._-]+$"), ""),
+									},
 								},
 								"edge_hostname_type": schema.StringAttribute{
 									Required:            true,
@@ -73,13 +80,13 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 										),
 									},
 								},
-								"https_binding": schema.StringAttribute{
+								"https_service_binding": schema.StringAttribute{
 									Optional:            true,
-									Description:         "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
-									MarkdownDescription: "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
+									Description:         "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
+									MarkdownDescription: "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
 									Validators: []validator.String{
 										stringvalidator.OneOf(
-											"H2_H3",
+											"H2_AND_H3",
 											"H2",
 											"H3",
 										),
@@ -87,12 +94,11 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 								},
 								"ip_version_behavior": schema.StringAttribute{
 									Optional:            true,
-									Description:         "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
-									MarkdownDescription: "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
+									Description:         "Specifies the IP protocol behavior associated with the edge hostname. New edge hostnames use IPv4 and IPv6 dual stack (`IPV6_IPV4_DUALSTACK`) by default. To disable IPv6, update the edge hostname directly. Existing edge hostnames retain their configured IP behavior. Omit this member for `OTHER` configurations.\n",
+									MarkdownDescription: "Specifies the IP protocol behavior associated with the edge hostname. New edge hostnames use IPv4 and IPv6 dual stack (`IPV6_IPV4_DUALSTACK`) by default. To disable IPv6, update the edge hostname directly. Existing edge hostnames retain their configured IP behavior. Omit this member for `OTHER` configurations.\n",
 									Validators: []validator.String{
 										stringvalidator.OneOf(
 											"IPV4",
-											"IPV6",
 											"IPV6_IPV4_DUALSTACK",
 										),
 									},
@@ -116,6 +122,9 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 							Required:            true,
 							Description:         "A service hostname is a fully qualified domain name (FQDN) that resolves requests from a client to the Akamai edge server and identifies traffic rules.\n",
 							MarkdownDescription: "A service hostname is a fully qualified domain name (FQDN) that resolves requests from a client to the Akamai edge server and identifies traffic rules.\n",
+							Validators: []validator.String{
+								stringvalidator.RegexMatches(regexp.MustCompile("^(\\*|[a-zA-Z0-9])[a-zA-Z0-9.-]+$"), ""),
+							},
 						},
 						"secure_network": schema.StringAttribute{
 							Optional:            true,
@@ -173,6 +182,9 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
 								MarkdownDescription: "An edge hostname consists of a prefix, usually your service hostname, and an Akamai-specific `suffix` related to a security level for client-to-edge traffic. The final DNS CNAME combines the two, for example `www.example.com.edgesuite.net`. While the prefix can be any unique string not reserved in the system, use your service hostname as best practice.\n",
+								Validators: []validator.String{
+									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._-]+$"), ""),
+								},
 							},
 							"edge_hostname_type": schema.StringAttribute{
 								Required:            true,
@@ -186,13 +198,13 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"https_binding": schema.StringAttribute{
+							"https_service_binding": schema.StringAttribute{
 								Optional:            true,
-								Description:         "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
-								MarkdownDescription: "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
+								Description:         "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
+								MarkdownDescription: "The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.\n",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
-										"H2_H3",
+										"H2_AND_H3",
 										"H2",
 										"H3",
 									),
@@ -200,12 +212,11 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"ip_version_behavior": schema.StringAttribute{
 								Optional:            true,
-								Description:         "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
-								MarkdownDescription: "Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.\n",
+								Description:         "Specifies the IP protocol behavior associated with the edge hostname. New edge hostnames use IPv4 and IPv6 dual stack (`IPV6_IPV4_DUALSTACK`) by default. To disable IPv6, update the edge hostname directly. Existing edge hostnames retain their configured IP behavior. Omit this member for `OTHER` configurations.\n",
+								MarkdownDescription: "Specifies the IP protocol behavior associated with the edge hostname. New edge hostnames use IPv4 and IPv6 dual stack (`IPV6_IPV4_DUALSTACK`) by default. To disable IPv6, update the edge hostname directly. Existing edge hostnames retain their configured IP behavior. Omit this member for `OTHER` configurations.\n",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"IPV4",
-										"IPV6",
 										"IPV6_IPV4_DUALSTACK",
 									),
 								},
@@ -249,13 +260,23 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 			"target_dev_test_environments": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
-				Description:         "Specifies the environment with the `DEVELOPMENT` profile where test traffic for a service hostname set version currently routes. A service hostname set can route to many different `DEVELOPMENT` environments. If the array is empty, this version doesn't route traffic to any `DEVELOPMENT` environment.\n",
-				MarkdownDescription: "Specifies the environment with the `DEVELOPMENT` profile where test traffic for a service hostname set version currently routes. A service hostname set can route to many different `DEVELOPMENT` environments. If the array is empty, this version doesn't route traffic to any `DEVELOPMENT` environment.\n",
+				Description:         "Specifies the environments with the `DEVELOPMENT` profile where test traffic for a service hostname set version currently routes. A service hostname set can route to many different `DEVELOPMENT` environments. If the array is empty, this version doesn't route traffic to any `DEVELOPMENT` environment.\n",
+				MarkdownDescription: "Specifies the environments with the `DEVELOPMENT` profile where test traffic for a service hostname set version currently routes. A service hostname set can route to many different `DEVELOPMENT` environments. If the array is empty, this version doesn't route traffic to any `DEVELOPMENT` environment.\n",
+				Validators: []validator.List{
+					listvalidator.SizeAtLeast(0),
+				},
 			},
 			"target_environment": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Specifies the environment with the `PRODUCTION` profile where live traffic for a service hostname set version currently routes. A service hostname set can only route to one `PRODUCTION` environment.\n",
-				MarkdownDescription: "Specifies the environment with the `PRODUCTION` profile where live traffic for a service hostname set version currently routes. A service hostname set can only route to one `PRODUCTION` environment.\n",
+				Description:         "Specifies the environment with the `PRODUCTION` or `TESTING` profile where live traffic for a service hostname set version currently routes. A service hostname set version can route to only one such environment.\n",
+				MarkdownDescription: "Specifies the environment with the `PRODUCTION` or `TESTING` profile where live traffic for a service hostname set version currently routes. A service hostname set version can route to only one such environment.\n",
+			},
+			"validate_hostnames": schema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Whether the response should include validation errors and warnings for service hostnames.\n",
+				MarkdownDescription: "Whether the response should include validation errors and warnings for service hostnames.\n",
+				Default:             booldefault.StaticBool(false),
 			},
 			"validate_ownership_method": schema.StringAttribute{
 				Optional:            true,
@@ -269,13 +290,6 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 					),
 				},
 			},
-			"validate_ownership_now": schema.BoolAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Whether to trigger a live domain-ownership validation immediately before returning the hostname set version response. Defaults to `false`.\n",
-				MarkdownDescription: "Whether to trigger a live domain-ownership validation immediately before returning the hostname set version response. Defaults to `false`.\n",
-				Default:             booldefault.StaticBool(false),
-			},
 			"version": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "A unique system identifier for a version.\n",
@@ -283,8 +297,11 @@ func HostnameSetVersionResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}
@@ -296,8 +313,8 @@ type HostnameSetVersionModel struct {
 	SharedSettings            SharedSettingsValue `tfsdk:"shared_settings"`
 	TargetDevTestEnvironments types.List          `tfsdk:"target_dev_test_environments"`
 	TargetEnvironment         types.String        `tfsdk:"target_environment"`
+	ValidateHostnames         types.Bool          `tfsdk:"validate_hostnames"`
 	ValidateOwnershipMethod   types.String        `tfsdk:"validate_ownership_method"`
-	ValidateOwnershipNow      types.Bool          `tfsdk:"validate_ownership_now"`
 	Version                   types.Int64         `tfsdk:"version"`
 	WorkspaceName             types.String        `tfsdk:"workspace_name"`
 }
@@ -1230,22 +1247,22 @@ func (t EdgeHostnameConfigurationType) ValueFromObject(ctx context.Context, in b
 			fmt.Sprintf(`edge_hostname_type expected to be basetypes.StringValue, was: %T`, edgeHostnameTypeAttribute))
 	}
 
-	httpsBindingAttribute, ok := attributes["https_binding"]
+	httpsServiceBindingAttribute, ok := attributes["https_service_binding"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`https_binding is missing from object`)
+			`https_service_binding is missing from object`)
 
 		return nil, diags
 	}
 
-	httpsBindingVal, ok := httpsBindingAttribute.(basetypes.StringValue)
+	httpsServiceBindingVal, ok := httpsServiceBindingAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`https_binding expected to be basetypes.StringValue, was: %T`, httpsBindingAttribute))
+			fmt.Sprintf(`https_service_binding expected to be basetypes.StringValue, was: %T`, httpsServiceBindingAttribute))
 	}
 
 	ipVersionBehaviorAttribute, ok := attributes["ip_version_behavior"]
@@ -1289,12 +1306,12 @@ func (t EdgeHostnameConfigurationType) ValueFromObject(ctx context.Context, in b
 	}
 
 	return EdgeHostnameConfigurationValue{
-		EdgeHostname:      edgeHostnameVal,
-		EdgeHostnameType:  edgeHostnameTypeVal,
-		HttpsBinding:      httpsBindingVal,
-		IpVersionBehavior: ipVersionBehaviorVal,
-		Suffix:            suffixVal,
-		state:             attr.ValueStateKnown,
+		EdgeHostname:        edgeHostnameVal,
+		EdgeHostnameType:    edgeHostnameTypeVal,
+		HttpsServiceBinding: httpsServiceBindingVal,
+		IpVersionBehavior:   ipVersionBehaviorVal,
+		Suffix:              suffixVal,
+		state:               attr.ValueStateKnown,
 	}, diags
 }
 
@@ -1397,22 +1414,22 @@ func NewEdgeHostnameConfigurationValue(attributeTypes map[string]attr.Type, attr
 			fmt.Sprintf(`edge_hostname_type expected to be basetypes.StringValue, was: %T`, edgeHostnameTypeAttribute))
 	}
 
-	httpsBindingAttribute, ok := attributes["https_binding"]
+	httpsServiceBindingAttribute, ok := attributes["https_service_binding"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`https_binding is missing from object`)
+			`https_service_binding is missing from object`)
 
 		return NewEdgeHostnameConfigurationValueUnknown(), diags
 	}
 
-	httpsBindingVal, ok := httpsBindingAttribute.(basetypes.StringValue)
+	httpsServiceBindingVal, ok := httpsServiceBindingAttribute.(basetypes.StringValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`https_binding expected to be basetypes.StringValue, was: %T`, httpsBindingAttribute))
+			fmt.Sprintf(`https_service_binding expected to be basetypes.StringValue, was: %T`, httpsServiceBindingAttribute))
 	}
 
 	ipVersionBehaviorAttribute, ok := attributes["ip_version_behavior"]
@@ -1456,12 +1473,12 @@ func NewEdgeHostnameConfigurationValue(attributeTypes map[string]attr.Type, attr
 	}
 
 	return EdgeHostnameConfigurationValue{
-		EdgeHostname:      edgeHostnameVal,
-		EdgeHostnameType:  edgeHostnameTypeVal,
-		HttpsBinding:      httpsBindingVal,
-		IpVersionBehavior: ipVersionBehaviorVal,
-		Suffix:            suffixVal,
-		state:             attr.ValueStateKnown,
+		EdgeHostname:        edgeHostnameVal,
+		EdgeHostnameType:    edgeHostnameTypeVal,
+		HttpsServiceBinding: httpsServiceBindingVal,
+		IpVersionBehavior:   ipVersionBehaviorVal,
+		Suffix:              suffixVal,
+		state:               attr.ValueStateKnown,
 	}, diags
 }
 
@@ -1533,12 +1550,12 @@ func (t EdgeHostnameConfigurationType) ValueType(ctx context.Context) attr.Value
 var _ basetypes.ObjectValuable = EdgeHostnameConfigurationValue{}
 
 type EdgeHostnameConfigurationValue struct {
-	EdgeHostname      basetypes.StringValue `tfsdk:"edge_hostname"`
-	EdgeHostnameType  basetypes.StringValue `tfsdk:"edge_hostname_type"`
-	HttpsBinding      basetypes.StringValue `tfsdk:"https_binding"`
-	IpVersionBehavior basetypes.StringValue `tfsdk:"ip_version_behavior"`
-	Suffix            basetypes.StringValue `tfsdk:"suffix"`
-	state             attr.ValueState
+	EdgeHostname        basetypes.StringValue `tfsdk:"edge_hostname"`
+	EdgeHostnameType    basetypes.StringValue `tfsdk:"edge_hostname_type"`
+	HttpsServiceBinding basetypes.StringValue `tfsdk:"https_service_binding"`
+	IpVersionBehavior   basetypes.StringValue `tfsdk:"ip_version_behavior"`
+	Suffix              basetypes.StringValue `tfsdk:"suffix"`
+	state               attr.ValueState
 }
 
 func (v EdgeHostnameConfigurationValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
@@ -1549,7 +1566,7 @@ func (v EdgeHostnameConfigurationValue) ToTerraformValue(ctx context.Context) (t
 
 	attrTypes["edge_hostname"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["edge_hostname_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["https_binding"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["https_service_binding"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["ip_version_behavior"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["suffix"] = basetypes.StringType{}.TerraformType(ctx)
 
@@ -1575,13 +1592,13 @@ func (v EdgeHostnameConfigurationValue) ToTerraformValue(ctx context.Context) (t
 
 		vals["edge_hostname_type"] = val
 
-		val, err = v.HttpsBinding.ToTerraformValue(ctx)
+		val, err = v.HttpsServiceBinding.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["https_binding"] = val
+		vals["https_service_binding"] = val
 
 		val, err = v.IpVersionBehavior.ToTerraformValue(ctx)
 
@@ -1629,11 +1646,11 @@ func (v EdgeHostnameConfigurationValue) ToObjectValue(ctx context.Context) (base
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"edge_hostname":       basetypes.StringType{},
-		"edge_hostname_type":  basetypes.StringType{},
-		"https_binding":       basetypes.StringType{},
-		"ip_version_behavior": basetypes.StringType{},
-		"suffix":              basetypes.StringType{},
+		"edge_hostname":         basetypes.StringType{},
+		"edge_hostname_type":    basetypes.StringType{},
+		"https_service_binding": basetypes.StringType{},
+		"ip_version_behavior":   basetypes.StringType{},
+		"suffix":                basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -1647,11 +1664,11 @@ func (v EdgeHostnameConfigurationValue) ToObjectValue(ctx context.Context) (base
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"edge_hostname":       v.EdgeHostname,
-			"edge_hostname_type":  v.EdgeHostnameType,
-			"https_binding":       v.HttpsBinding,
-			"ip_version_behavior": v.IpVersionBehavior,
-			"suffix":              v.Suffix,
+			"edge_hostname":         v.EdgeHostname,
+			"edge_hostname_type":    v.EdgeHostnameType,
+			"https_service_binding": v.HttpsServiceBinding,
+			"ip_version_behavior":   v.IpVersionBehavior,
+			"suffix":                v.Suffix,
 		})
 
 	return objVal, diags
@@ -1680,7 +1697,7 @@ func (v EdgeHostnameConfigurationValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.HttpsBinding.Equal(other.HttpsBinding) {
+	if !v.HttpsServiceBinding.Equal(other.HttpsServiceBinding) {
 		return false
 	}
 
@@ -1705,11 +1722,11 @@ func (v EdgeHostnameConfigurationValue) Type(ctx context.Context) attr.Type {
 
 func (v EdgeHostnameConfigurationValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"edge_hostname":       basetypes.StringType{},
-		"edge_hostname_type":  basetypes.StringType{},
-		"https_binding":       basetypes.StringType{},
-		"ip_version_behavior": basetypes.StringType{},
-		"suffix":              basetypes.StringType{},
+		"edge_hostname":         basetypes.StringType{},
+		"edge_hostname_type":    basetypes.StringType{},
+		"https_service_binding": basetypes.StringType{},
+		"ip_version_behavior":   basetypes.StringType{},
+		"suffix":                basetypes.StringType{},
 	}
 }
 

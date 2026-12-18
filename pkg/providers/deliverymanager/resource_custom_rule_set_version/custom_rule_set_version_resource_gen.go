@@ -4,7 +4,10 @@ package resource_custom_rule_set_version
 
 import (
 	"context"
+	"regexp"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -17,11 +20,17 @@ func CustomRuleSetVersionResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
 				MarkdownDescription: "Name of the environment, unique within a workspace. You can't modify it after you initially create it with a [POST](ref:post-create-environment) request.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"rule_set_name": schema.StringAttribute{
 				Optional:            true,
 				Description:         "A unique name for the rule set.\n",
 				MarkdownDescription: "A unique name for the rule set.\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 			"rules": schema.DynamicAttribute{
 				Required:            true,
@@ -35,8 +44,11 @@ func CustomRuleSetVersionResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.\n",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
+				},
 			},
 		},
 	}

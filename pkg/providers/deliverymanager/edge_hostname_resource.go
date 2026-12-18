@@ -81,6 +81,7 @@ func (r *edgeHostnameResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
+	// group_id and contract_id are query params — exclude from the POST request body
 	skip := []string{"group_id", "contract_id"}
 	requestDto, diags := createDtoFromPlan(ctx, req.Plan, skip)
 	resp.Diagnostics.Append(diags...)

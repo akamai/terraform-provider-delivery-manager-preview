@@ -3,7 +3,6 @@ package deliverymanager
 import (
 	"context"
 	"fmt"
-	"net/url"
 
 	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/client"
 	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/resource_hostname_set_version"
@@ -67,7 +66,7 @@ func (r *hostnameSetVersionResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	skip := []string{"workspace_name", "hostname_set_name", "validate_ownership_now", "validate_ownership_method"}
+	skip := []string{"workspace_name", "hostname_set_name", "validate_hostnames"}
 	requestDto, diags := createDtoFromPlan(ctx, req.Plan, skip)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -75,6 +74,9 @@ func (r *hostnameSetVersionResource) Create(ctx context.Context, req resource.Cr
 	}
 
 	url := createHostnameSetVersionCollectionUrl(r.egClient.Host, data.WorkspaceName.ValueString(), data.HostnameSetName.ValueString()) + "?reuseVersions=true"
+	if !data.ValidateHostnames.IsNull() && !data.ValidateHostnames.IsUnknown() && data.ValidateHostnames.ValueBool() {
+		url += "&validateHostnames=true"
+	}
 	tflog.Info(ctx, fmt.Sprintf("Configuring url to %s", url))
 
 	httpResp, err := r.egClient.Post(url, requestDto)
@@ -125,15 +127,7 @@ func (r *hostnameSetVersionResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	var validateNow types.Bool
-	var validateMethod types.String
-	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("validate_ownership_now"), &validateNow)...)
-	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("validate_ownership_method"), &validateMethod)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	url := createHostnameSetVersionUrl(r.egClient.Host, workspaceName, hostnameSetName, version) + validateOwnershipQuery(validateNow, validateMethod)
+	url := createHostnameSetVersionUrl(r.egClient.Host, workspaceName, hostnameSetName, version)
 	tflog.Info(ctx, fmt.Sprintf("Configuring url to %s", url))
 
 	httpResp, err := r.egClient.Get(url)
@@ -150,7 +144,7 @@ func (r *hostnameSetVersionResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	skip := []string{"workspace_name", "hostname_set_name", "validate_ownership_now", "validate_ownership_method"}
+	skip := []string{"workspace_name", "hostname_set_name", "validate_hostnames"}
 	d := loadDataIntoState(ctx, getResponse, &resp.State, skip)
 	resp.Diagnostics.Append(d...)
 	if resp.Diagnostics.HasError() {
@@ -170,7 +164,7 @@ func (r *hostnameSetVersionResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	skip := []string{"workspace_name", "hostname_set_name", "validate_ownership_now", "validate_ownership_method"}
+	skip := []string{"workspace_name", "hostname_set_name", "validate_hostnames"}
 	requestDto, diags := createDtoFromPlan(ctx, req.Plan, skip)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -183,6 +177,9 @@ func (r *hostnameSetVersionResource) Update(ctx context.Context, req resource.Up
 	// new version
 
 	url := createHostnameSetVersionCollectionUrl(r.egClient.Host, data.WorkspaceName.ValueString(), data.HostnameSetName.ValueString()) + "?reuseVersions=true"
+	if !data.ValidateHostnames.IsNull() && !data.ValidateHostnames.IsUnknown() && data.ValidateHostnames.ValueBool() {
+		url += "&validateHostnames=true"
+	}
 
 	tflog.Info(ctx, fmt.Sprintf("Configuring url to %s", url))
 	httpResp, err := r.egClient.Post(url, requestDto)
@@ -237,17 +234,4 @@ func createHostnameSetVersionCollectionUrl(host string, workspace string, hostna
 
 func createHostnameSetVersionUrl(host string, workspace string, hostname_set string, version int64) string {
 	return host + fmt.Sprintf(hostnameSetVersionUrlPattern, workspace, hostname_set) + fmt.Sprintf("/%d", version)
-}
-
-// validateOwnershipQuery builds the optional ownership-validation query string for the GET of a
-// hostname set version, the only operation that accepts these parameters.
-func validateOwnershipQuery(now types.Bool, method types.String) string {
-	if now.IsNull() || now.IsUnknown() || !now.ValueBool() {
-		return ""
-	}
-	query := "?validateOwnershipNow=true"
-	if !method.IsNull() && !method.IsUnknown() && method.ValueString() != "" {
-		query += "&validateOwnershipMethod=" + url.QueryEscape(method.ValueString())
-	}
-	return query
 }

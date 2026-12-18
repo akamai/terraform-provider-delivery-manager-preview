@@ -132,12 +132,10 @@ resource "akamai_deliverymanager_environment_version" "prod_version" {
   ]
 }
 
-resource "akamai_deliverymanager_activation" "prod_activation" {
-  workspace_name = akamai_deliverymanager_workspace.multi_env_activation.workspace_name
-  network        = "AKAMAI_STAGING"
-  type           = "ACTIVATE_ENVIRONMENT"
-  environment = {
-    environment_name = akamai_deliverymanager_environment_version.prod_version.environment_name
-    version          = akamai_deliverymanager_environment_version.prod_version.version
-  }
+resource "akamai_deliverymanager_active_state" "prod_activation" {
+  workspace_name      = akamai_deliverymanager_workspace.multi_env_activation.workspace_name
+  environment_name    = akamai_deliverymanager_environment_version.prod_version.environment_name
+  environment_version = akamai_deliverymanager_environment_version.prod_version.version
+  network             = "AKAMAI_STAGING"
+  hostname_sets       = []
 }

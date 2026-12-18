@@ -18,6 +18,13 @@ resource "akamai_deliverymanager_environment_version" "example" {
   environment_name = "production"
   display_name     = "v1"
   description      = "Initial environment version"
+  variable_set_version = 1
+  variable_overrides = [
+    {
+      variable_name  = "origin_hostname"
+      variable_value = "prod-origin.example.com"
+    }
+  ]
   default_rule_set = {
     default_settings = [
       {

@@ -20,9 +20,9 @@ resource "akamai_deliverymanager_workspace_variable_set_version" "example" {
       variable_name  = "origin_hostname"
       variable_type  = "BUILD_TIME"
       data_type      = "STRING"
-      variable_value = "origin.example.com"
       security_level = "VISIBLE"
       description    = "Hostname of the origin server"
+      variable_value = "origin.example.com"
     }
   ]
 }
@@ -48,13 +48,13 @@ resource "akamai_deliverymanager_workspace_variable_set_version" "example" {
 
 Required:
 
-- `security_level` (String) Specifies variable settings to protect sensitive information from accidental exposure. A `VISIBLE` setting returns variables to the client in the `X-Akamai-Session-Info` header, but only if the request includes the `Pragma: akamai-x-get-extracted-values` header. `HIDDEN` doesn't return variables in the `X-Akamai-Session-Info` header even if the debug header is used. `SENSITIVE` is reserved for high-security data, such as personally identifiable information (PII). Sensitive variables can't be sent to end-users through `Set-Cookie` or response header behaviors, and they're not included in custom logging fields. They propagate their attribute to any new variable derived from them.
+- `security_level` (String) Specifies variable settings to protect sensitive information from accidental exposure. A `VISIBLE` setting returns runtime variables to the client in the `X-Akamai-Session-Info` header, but only if the request includes the `Pragma: akamai-x-get-extracted-values` header. `HIDDEN` doesn't return runtime variables in the `X-Akamai-Session-Info` header even if the debug header is used. `SENSITIVE` is reserved for high-security runtime data, such as personally identifiable information (PII). Build-time variables must use `VISIBLE` because their values are resolved into the compiled configuration.
 - `variable_name` (String) A meaningful name for the variable, unique within a set. You use it to reference the variable in your environment rule sets and other configuration settings.
-- `variable_type` (String) Specifies when the variable evaluates. `BUILD_TIME` variables evaluate during compilation, while `RUN_TIME` variables evaluate during request processing.
-- `variable_value` (String) The initial value for the variable. This value may be overridden in specific environments.
+- `variable_type` (String) Specifies when the variable evaluates. `BUILD_TIME` variables resolve to literal values during compilation; `RUN_TIME` variables resolve during request processing.
+- `variable_value` (String) The initial value for the variable (STRING, INTEGER, BOOLEAN, DURATION, NETSTORAGE, or CPCODE depending on data_type).
 
 Optional:
 
-- `data_type` (String) The data types supported by variables.
+- `data_type` (String) The declared value type of a variable. Runtime variables support only `STRING`; build-time variables support `STRING`, `INTEGER`, `BOOLEAN`, `DURATION`, `NETSTORAGE`, and `CPCODE`. `NETSTORAGE` and `CPCODE` values are JSON objects; the remaining types are scalar values.
 - `description` (String) An optional description of the variable's purpose and usage.
 - `variable_source` (String) Specifies the source of the variable. INTERNAL variables are defined within the system, while EXTERNAL variables are provided by external sources. Defaults to INTERNAL.

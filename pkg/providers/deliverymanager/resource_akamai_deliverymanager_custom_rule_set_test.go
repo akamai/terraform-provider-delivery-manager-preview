@@ -5,7 +5,6 @@ package deliverymanager
 
 import (
 	"encoding/json"
-	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -26,11 +25,11 @@ func TestResCustomRuleSet_BasicLifecycle(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodDelete, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
@@ -64,11 +63,11 @@ func TestResCustomRuleSet_AllOptionalFields(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"ruleSetName":        "test-ruleset",
 				"displayName":        "Test Rule Set",
 				"description":        "Test description",
@@ -118,11 +117,11 @@ func TestResCustomRuleSet_Update(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"ruleSetName":        "test-ruleset",
 				"displayName":        currentDisplayName,
 				"description":        currentDescription,
@@ -132,7 +131,10 @@ func TestResCustomRuleSet_Update(t *testing.T) {
 		}).
 		On(http.MethodPut, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			var body map[string]any
-			json.NewDecoder(r.Body).Decode(&body)
+			if !assert.NoError(t, json.NewDecoder(r.Body).Decode(&body)) {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			if v, ok := body["displayName"]; ok {
 				currentDisplayName = v.(string)
 			}
@@ -148,7 +150,7 @@ func TestResCustomRuleSet_Update(t *testing.T) {
 			}
 			currentAdditionalGroupIds = []string{}
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{})
+			writeMockJSON(t, w, map[string]any{})
 		}).
 		On(http.MethodDelete, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
@@ -200,18 +202,18 @@ func TestResCustomRuleSet_ForceReplace(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodDelete, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
 		}).
 		On(http.MethodGet, rsNewPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset-new"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset-new"})
 		}).
 		On(http.MethodDelete, rsNewPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
@@ -255,14 +257,16 @@ func TestResCustomRuleSet_CreateBodyExcludesPathParams(t *testing.T) {
 
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
-			bodyBytes, _ := io.ReadAll(r.Body)
-			json.Unmarshal(bodyBytes, &capturedBody)
+			if !assert.NoError(t, json.NewDecoder(r.Body).Decode(&capturedBody)) {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodDelete, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
@@ -296,11 +300,11 @@ func TestResCustomRuleSet_UpdateBodyExcludesImmutableParams(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"ruleSetName":        "test-ruleset",
 				"displayName":        currentDisplayName,
 				"description":        currentDescription,
@@ -309,14 +313,16 @@ func TestResCustomRuleSet_UpdateBodyExcludesImmutableParams(t *testing.T) {
 			})
 		}).
 		On(http.MethodPut, rsPath, func(w http.ResponseWriter, r *http.Request) {
-			bodyBytes, _ := io.ReadAll(r.Body)
-			json.Unmarshal(bodyBytes, &capturedUpdateBody)
+			if !assert.NoError(t, json.NewDecoder(r.Body).Decode(&capturedUpdateBody)) {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			currentDisplayName = "Updated Rule Set"
 			currentDescription = "Updated description"
 			currentTags = []string{"updated-tag"}
 			currentAdditionalGroupIds = []string{}
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{})
+			writeMockJSON(t, w, map[string]any{})
 		}).
 		On(http.MethodDelete, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
@@ -343,12 +349,12 @@ func TestResCustomRuleSet_EmptyLists(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
 			// Return empty arrays (not absent keys) so loadDataIntoState does not null them out
-			json.NewEncoder(w).Encode(map[string]any{
+			writeMockJSON(t, w, map[string]any{
 				"ruleSetName":        "test-ruleset",
 				"tags":               []string{},
 				"additionalGroupIds": []string{},
@@ -387,18 +393,18 @@ func TestResCustomRuleSet_404OnRead(t *testing.T) {
 	handler := newMockHandler(t).
 		On(http.MethodPost, rsCollectionPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodGet, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			getCallCount++
 			if getCallCount > 1 {
 				// Simulate the resource disappearing after initial create
 				w.WriteHeader(http.StatusNotFound)
-				json.NewEncoder(w).Encode(map[string]any{"type": "not-found", "title": "Not Found"})
+				writeMockJSON(t, w, map[string]any{"type": "not-found", "title": "Not Found"})
 				return
 			}
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{"ruleSetName": "test-ruleset"})
+			writeMockJSON(t, w, map[string]any{"ruleSetName": "test-ruleset"})
 		}).
 		On(http.MethodDelete, rsPath, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)

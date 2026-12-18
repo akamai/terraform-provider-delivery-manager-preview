@@ -6,10 +6,11 @@ resource "akamai_deliverymanager_workspace_variable_set_version" "test" {
   workspace_name = "test-workspacename"
   variable_set = [
     {
-      variable_name  = "my_var"
+      variable_name  = "MY_VAR"
       variable_type  = "BUILD_TIME"
       data_type      = "STRING"
-      variable_value = "value2"
+      description    = "updated description"
+      variable_value = "my_value"
       security_level = "VISIBLE"
     }
   ]

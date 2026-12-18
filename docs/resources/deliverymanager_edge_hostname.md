@@ -33,13 +33,13 @@ resource "akamai_deliverymanager_edge_hostname" "example" {
 
 ### Optional
 
-- `ip_version_behavior` (String) Specifies the version of the IP protocol to use for the edge hostname: `IPV4` for version 4 only, `IPV6` for version 6 only, or `IPV6_IPV4_DUALSTACK` for both 4 and 6.
+- `https_service_binding` (String) HTTPS service binding configuration for the edge hostname.
+- `ip_version_behavior` (String) Specifies the IP protocols supported by the edge hostname. The recommended value, `IPV6_IPV4_DUALSTACK`, supports IPv4 and IPv6 and is used if you omit this member. `IPV4` supports IPv4 only.
 
 ### Read-Only
 
 - `china_cdn` (Attributes) Indicates whether the edge hostname can serve traffic in China. See [China Application and API Traffic Solutions](https://techdocs.akamai.com/china/docs/welcome) to learn more about content delivery in mainland China. (see [below for nested schema](#nestedatt--china_cdn))
 - `delivery_policy` (Attributes) Specifies the delivery policy that controls the edge traffic for your application. Akamai Professional Services can set it on your behalf. For more information, see [Delivery Policy Manager](https://techdocs.akamai.com/delivery-policy-mgr/docs/welcome). (see [below for nested schema](#nestedatt--delivery_policy))
-- `https_service_binding` (String) The HTTPS service binding resource DNS record improves client performance and privacy by informing about alternative service endpoints. The record's Application-Layer Protocol Negotiation (ALPN) attribute informs clients of supported protocols in advance, reducing connection round trips. Possible values include `H3` for HTTP/3 (QUIC), `H2` for HTTP/2, or `H2_AND_H3` for both protocols. For more information, see the [RFC 9461](https://datatracker.ietf.org/doc/html/rfc9461) specification.
 - `is_edge_ipbinding_enabled` (Boolean) Indicates whether [Edge IP Binding](https://techdocs.akamai.com/edge-ip-binding/docs/welcome-edge-ip-binding) is enabled. Edge IP Binding helps deliver scalable traffic from fixed IP addresses.
 - `ttl` (Number) The time-to-live (TTL), in seconds, to keep an edge hostname assigned to a map or target. This determines how long it takes for changes to the edge hostname to propagate. If omitted, the map's default TTL is used.
 - `use_cases` (Attributes List) A list of optional configurations that help to optimally map traffic across the Akamai edge network based on your product usage. Each entry overrides the product's default mapping logic to optimize traffic delivery for your specific scenario. (see [below for nested schema](#nestedatt--use_cases))

@@ -57,7 +57,7 @@ func (p *EnvironmentsProvider) FrameworkResources() []func() resource.Resource {
 		NewWorkspaceVariableSetVersionResource,
 		NewCustomRuleSetResource,
 		NewCustomRuleSetVersionResource,
-		NewActivationResource,
+		NewActiveStateResource,
 		NewEdgeHostnameResource,
 	}
 }
@@ -71,6 +71,5 @@ func (p *EnvironmentsProvider) FrameworkDataSources() []func() datasource.DataSo
 		NewCustomRuleSetDataSource,
 		NewVariableSetDataTypesDataSource,
 		NewVariableSetAkamaiVariablesDataSource,
-		// TODO: data sources go here
 	}
 }
