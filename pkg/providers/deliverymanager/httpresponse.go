@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -25,10 +24,10 @@ func handlePostResponse(ctx context.Context, httpResp *http.Response, diags *dia
  * Performs error handling on the response from the PUT request (modify operation)
  */
 func handlePutResponse(ctx context.Context, httpResp *http.Response, diags *diag.Diagnostics) map[string]interface{} {
-	defer httpResp.Body.Close()
+	defer func() { _ = httpResp.Body.Close() }()
 	if httpResp.StatusCode >= 400 {
 
-		body, err := ioutil.ReadAll(httpResp.Body)
+		body, err := io.ReadAll(httpResp.Body)
 		if err != nil {
 			diags.AddError(
 				"Unable to read response body",
@@ -70,7 +69,7 @@ func handlePutResponse(ctx context.Context, httpResp *http.Response, diags *diag
  * returns a map[string]interface{} with the data, or nil if there was a problem or early return
  */
 func handleGetResponse(ctx context.Context, httpResp *http.Response, state *tfsdk.State, diags *diag.Diagnostics) map[string]interface{} {
-	defer httpResp.Body.Close()
+	defer func() { _ = httpResp.Body.Close() }()
 
 	// treat 404 as a signal to recreate resource
 	if httpResp.StatusCode == http.StatusNotFound {
@@ -79,7 +78,7 @@ func handleGetResponse(ctx context.Context, httpResp *http.Response, state *tfsd
 	}
 
 	if httpResp.StatusCode >= 400 {
-		body, err := ioutil.ReadAll(httpResp.Body)
+		body, err := io.ReadAll(httpResp.Body)
 		if err != nil {
 			diags.AddError(
 				"Unable to read response body",
@@ -116,9 +115,9 @@ func handleGetResponse(ctx context.Context, httpResp *http.Response, state *tfsd
 }
 
 func handleDeleteResponse(httpResp *http.Response, diags *diag.Diagnostics) {
-	defer httpResp.Body.Close()
+	defer func() { _ = httpResp.Body.Close() }()
 	if httpResp.StatusCode >= 400 {
-		body, err := ioutil.ReadAll(httpResp.Body)
+		body, err := io.ReadAll(httpResp.Body)
 		if err != nil {
 			diags.AddError(
 				"Unable to read response body",

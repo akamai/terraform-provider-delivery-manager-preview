@@ -50,6 +50,13 @@ func loadDataIntoState(ctx context.Context, data map[string]interface{}, state *
 				if d != nil {
 					return d
 				}
+			case schema.SetNestedAttribute:
+				if vt.IsRequired() {
+					return diag.Diagnostics{diag.NewAttributeErrorDiagnostic(path.Root(k), "Missing response field", "The API response omitted a required set.")}
+				}
+				if d := state.SetAttribute(ctx, path.Root(k), types.SetNull(vt.NestedObject.Type())); d.HasError() {
+					return d
+				}
 			case schema.ListAttribute:
 				tflog.Info(ctx, fmt.Sprintf("%s type working on...", k))
 				d := state.SetAttribute(ctx, path.Root(k), types.ListNull(vt.ElementType))
@@ -93,9 +100,18 @@ func loadDataIntoState(ctx context.Context, data map[string]interface{}, state *
 				if d != nil {
 					return d
 				}
-
 			case datasource_schema.ListNestedAttribute:
 				d := state.SetAttribute(ctx, path.Root(k), types.ListNull(vt.NestedObject.CustomType))
+				if d != nil {
+					return d
+				}
+
+			case datasource_schema.SingleNestedAttribute:
+				// GetType() yields the generated custom object type when one is set and a plain
+				// object type (with the nested attribute types) otherwise; the zero value of its
+				// ValueType is null, so this blanks out an attribute the API omitted, e.g.
+				// developmentTestAccess on an environment without development test access.
+				d := state.SetAttribute(ctx, path.Root(k), vt.GetType().ValueType(ctx))
 				if d != nil {
 					return d
 				}
@@ -116,15 +132,6 @@ func loadDataIntoState(ctx context.Context, data map[string]interface{}, state *
 	}
 
 	return nil
-}
-
-func genericArray(s interface{}) []any {
-	v := reflect.ValueOf(s)
-	r := make([]any, v.Len())
-	for i := 0; i < v.Len(); i++ {
-		r[i] = v.Index(i).Interface()
-	}
-	return r
 }
 
 func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute, p path.Path, data interface{}, state *tfsdk.State) diag.Diagnostics {
@@ -149,16 +156,17 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 		tflog.Info(ctx, fmt.Sprintf("String attr '%s' set to '%v'", p, value))
 
 	case schema.Int64Attribute:
-		value, ok := data.(int64)
-		if !ok {
-			tflog.Error(ctx, fmt.Sprintf("Expecting StringAttribute %v got %v", attrType, data))
+		if number, ok := data.(json.Number); ok {
+			value, err := number.Int64()
+			if err != nil {
+				return diag.Diagnostics{diag.NewAttributeErrorDiagnostic(p, "Invalid integer in API response", err.Error())}
+			}
+			return state.SetAttribute(ctx, p, value)
+		}
+		if data == nil {
 			return nil
 		}
-		d := state.SetAttribute(ctx, p, value)
-		if d != nil {
-			return d
-		}
-		tflog.Info(ctx, fmt.Sprintf("Int64 attr '%s' set to '%v'", p, value))
+		return state.SetAttribute(ctx, p, data)
 
 	case schema.BoolAttribute:
 		value, ok := data.(bool)
@@ -242,8 +250,35 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 			}
 
 		default:
-			tflog.Error(ctx, fmt.Sprintf("list type not supported"))
+			tflog.Error(ctx, "list type not supported")
 		}
+
+	case schema.SetNestedAttribute:
+		items, ok := data.([]interface{})
+		if !ok {
+			return diag.Diagnostics{diag.NewAttributeErrorDiagnostic(p, "Unexpected set response", fmt.Sprintf("Expected an array, got %T.", data))}
+		}
+		elements := make([]attr.Value, 0, len(items))
+		for _, item := range items {
+			fields, ok := item.(map[string]interface{})
+			if !ok {
+				return diag.Diagnostics{diag.NewAttributeErrorDiagnostic(p, "Unexpected set element", fmt.Sprintf("Expected an object, got %T.", item))}
+			}
+			mapped := make(map[string]interface{}, len(attrType.NestedObject.Attributes))
+			for name := range attrType.NestedObject.Attributes {
+				mapped[name] = fields[strcase.ToLowerCamel(name)]
+			}
+			_, object, d := convertDynamic(ctx, mapped)
+			if d.HasError() {
+				return d
+			}
+			value, d := tfsdk.ConvertValue(ctx, object, attrType.NestedObject.Type())
+			if d.HasError() {
+				return d
+			}
+			elements = append(elements, value)
+		}
+		return state.SetAttribute(ctx, p, elements)
 
 	case schema.ListNestedAttribute:
 		tflog.Error(ctx, fmt.Sprintf("ListNestedAttribute %v", attrType))
@@ -292,7 +327,7 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 						return d
 					}
 				} else {
-					tflog.Info(ctx, fmt.Sprintf("TODO %s %s is not present in data. must blank out. %v", p, k, nested))
+					tflog.Debug(ctx, fmt.Sprintf("Attribute %s not present in API response. Setting to null.", p.AtName(k)))
 					d := loadDataIntoStateAttribute(ctx, v, p.AtName(k), nil, state)
 					if d != nil {
 						return d
@@ -303,7 +338,7 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 		} else {
 			tflog.Info(ctx, fmt.Sprintf("not map in data %v", data))
 			if data == nil {
-				tflog.Info(ctx, fmt.Sprintf("setting null due to blank data"))
+				tflog.Info(ctx, "setting null due to blank data")
 				d := state.SetAttribute(ctx, p, types.ObjectNull(computeObjectTypes(ctx, attrType)))
 				if d != nil {
 					return d
@@ -323,7 +358,7 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 				return d
 			}
 		} else {
-			tflog.Info(ctx, fmt.Sprintf("setting null due to blank data"))
+			tflog.Info(ctx, "setting null due to blank data")
 			d := state.SetAttribute(ctx, p, types.DynamicNull())
 			if d != nil {
 				return d
@@ -433,7 +468,44 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 			}
 
 		default:
-			tflog.Error(ctx, fmt.Sprintf("list type not supported"))
+			tflog.Error(ctx, "list type not supported")
+		}
+
+	case datasource_schema.ListNestedAttribute:
+		var previous types.List
+		d := state.GetAttribute(ctx, p, &previous)
+		if d != nil {
+			return d
+		}
+
+		nestedList, ok := data.([]interface{})
+		if !ok {
+			diags := diag.Diagnostics{}
+			diags.AddError("Unexpected nested list response", fmt.Sprintf("Expected []interface{}, got %T", data))
+			return diags
+		}
+
+		for i, item := range nestedList {
+			nested, ok := item.(map[string]interface{})
+			if !ok {
+				diags := diag.Diagnostics{}
+				diags.AddError("Unexpected nested list item", fmt.Sprintf("Expected map[string]interface{}, got %T", item))
+				return diags
+			}
+
+			for k, attribute := range attrType.GetNestedObject().GetAttributes() {
+				d := loadDataIntoStateAttribute(ctx, attribute, p.AtListIndex(i).AtName(k), nested[strcase.ToLowerCamel(k)], state)
+				if d != nil {
+					return d
+				}
+			}
+		}
+
+		for i := len(nestedList); i < len(previous.Elements()); i++ {
+			d := state.SetAttribute(ctx, p.AtListIndex(i), (*map[string]interface{})(nil))
+			if d != nil {
+				return d
+			}
 		}
 
 	case datasource_schema.SingleNestedAttribute:
@@ -450,7 +522,7 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 						return d
 					}
 				} else {
-					tflog.Info(ctx, fmt.Sprintf("TODO %s %s is not present in data. must blank out. %v", p, k, nested))
+					tflog.Debug(ctx, fmt.Sprintf("Attribute %s not present in API response. Setting to null.", p.AtName(k)))
 					d := loadDataIntoStateAttribute(ctx, v, p.AtName(k), nil, state)
 					if d != nil {
 						return d
@@ -461,49 +533,10 @@ func loadDataIntoStateAttribute(ctx context.Context, attribute schema.Attribute,
 		} else {
 			tflog.Info(ctx, fmt.Sprintf("not map in data %v", data))
 			if data == nil {
-				tflog.Info(ctx, fmt.Sprintf("setting null due to blank data"))
+				tflog.Info(ctx, "setting null due to blank data")
 				d := state.SetAttribute(ctx, p, types.ObjectNull(computeObjectTypes(ctx, attrType)))
 				if d != nil {
 					return d
-				}
-			}
-		}
-
-	case datasource_schema.ListNestedAttribute:
-		tflog.Error(ctx, fmt.Sprintf("datasource ListNestedAttribute %v", attrType))
-		var previous types.List
-		d := state.GetAttribute(ctx, p, &previous)
-		if d != nil {
-			return d
-		}
-		prevLen := len(previous.Elements())
-		tflog.Info(ctx, fmt.Sprintf("previous length %d", prevLen))
-
-		nestedList, ok := data.([]interface{})
-		if ok {
-			if len(nestedList) == 0 {
-				d := state.SetAttribute(ctx, p, types.ListNull(attrType.NestedObject.CustomType))
-				if d != nil {
-					return d
-				}
-			} else {
-				tflog.Info(ctx, fmt.Sprintf("found valid list in data %v", nestedList))
-				for i := 0; i < len(nestedList); i++ {
-					for k, v := range attrType.GetNestedObject().GetAttributes() {
-						d := loadDataIntoStateAttribute(ctx, v, p.AtListIndex(i).AtName(k), nestedList[i].(map[string]interface{})[strcase.ToLowerCamel(k)], state)
-						if d != nil {
-							return d
-						}
-					}
-					if prevLen > len(nestedList) {
-						for i := len(nestedList); i < prevLen; i++ {
-							tflog.Info(ctx, fmt.Sprintf("Removing extra index %d", i))
-							d := state.SetAttribute(ctx, p.AtListIndex(i), (*map[string]interface{})(nil))
-							if d != nil {
-								return d
-							}
-						}
-					}
 				}
 			}
 		}
@@ -528,6 +561,9 @@ func convertDynamic(ctx context.Context, input interface{}) (attr.Type, attr.Val
 		return types.StringType, types.StringValue(v), nil
 
 	case json.Number:
+		if integer, err := v.Int64(); err == nil {
+			return types.NumberType, types.NumberValue(new(big.Float).SetInt64(integer)), nil
+		}
 		floatV, err := v.Float64()
 		if err != nil {
 			var diags diag.Diagnostics

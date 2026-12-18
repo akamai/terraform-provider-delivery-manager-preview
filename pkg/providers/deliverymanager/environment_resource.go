@@ -8,8 +8,11 @@ import (
 	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/providers/deliverymanager/resource_environment"
 
 	"github.com/akamai/terraform-provider-delivery-manager-preview/pkg/meta"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
@@ -88,32 +91,11 @@ func (r *environmentResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	// development_test_access is Computed and only present for an active DEVELOPMENT environment,
-	// so the POST response never carries it. Null it out so state never holds an Unknown value;
-	// the GET below populates it when the API returns it.
-	data.DevelopmentTestAccess = resource_environment.NewDevelopmentTestAccessValueNull()
+	// Save data into Terraform state
+	r.saveAfterWrite(ctx, &data, &resp.State, &resp.Diagnostics)
 
-	// Save plan data into Terraform state first so required attributes are present
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
-	}
-
-	// Do a GET to populate all computed fields (e.g. active_versions) that the
-	// POST response omits for a newly created environment.
-	getUrl := createEnvironmentUrl(r.egClient.Host, data.WorkspaceName.ValueString(), data.EnvironmentName.ValueString())
-	getResp, err := r.egClient.Get(getUrl)
-	if err != nil {
-		resp.Diagnostics.AddError("Unable to read environment after create", fmt.Sprintf("Error: %s", err))
-		return
-	}
-	getResponse := handleGetResponse(ctx, getResp, &resp.State, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	if getResponse != nil {
-		readSkip := []string{"workspace_name", "environment_name"}
-		resp.Diagnostics.Append(loadDataIntoState(ctx, getResponse, &resp.State, readSkip)...)
 	}
 	tflog.Info(ctx, fmt.Sprintf("AFTER CREATE state %+v", resp.State))
 }
@@ -188,23 +170,49 @@ func (r *environmentResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	// development_test_access is Computed and unknown in the plan; keep the prior value until the
-	// next refresh instead of persisting an Unknown.
-	var prior resource_environment.DevelopmentTestAccessValue
-	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("development_test_access"), &prior)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	data.DevelopmentTestAccess = prior
-
 	// Save data into Terraform state
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	r.saveAfterWrite(ctx, &data, &resp.State, &resp.Diagnostics)
 
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	tflog.Info(ctx, fmt.Sprintf("AFTER UPDATE state %+v", resp.State))
+}
+
+// saveAfterWrite saves the environment to state after a successful POST or PUT and then reloads it
+// with a GET. The plan holds the Computed-only fields (environment_file_id, purge_cache_tag and
+// default_enhanced_debug_key) as Unknown, which cannot be saved to state, so they are nulled first
+// and then populated from the GET response.
+func (r *environmentResource) saveAfterWrite(ctx context.Context, data *resource_environment.EnvironmentModel, state *tfsdk.State, diags *diag.Diagnostics) {
+	data.DefaultEnhancedDebugKey = types.StringNull()
+	data.EnvironmentFileId = types.StringNull()
+	data.PurgeCacheTag = types.StringNull()
+
+	diags.Append(state.Set(ctx, data)...)
+	if diags.HasError() {
+		return
+	}
+
+	url := createEnvironmentUrl(r.egClient.Host, data.WorkspaceName.ValueString(), data.EnvironmentName.ValueString())
+	tflog.Info(ctx, fmt.Sprintf("Configuring url to %s", url))
+
+	httpResp, err := r.egClient.Get(url)
+	if err != nil {
+		diags.AddError(
+			"Unable to execute GET",
+			fmt.Sprintf("Error: %s", err),
+		)
+		return
+	}
+
+	getResponse := handleGetResponse(ctx, httpResp, state, diags)
+	if getResponse == nil {
+		return
+	}
+
+	skip := []string{"workspace_name", "environment_name"}
+	diags.Append(loadDataIntoState(ctx, getResponse, state, skip)...)
 }
 
 func (r *environmentResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

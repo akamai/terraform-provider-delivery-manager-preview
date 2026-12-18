@@ -1,5 +1,5 @@
 [default]
 client_secret = XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX=
-host = akaa-xxxxxxxxxxxxxxxx-xxxxxxxxxxxxxxxx.luna-dev.akamaiapis.net
+host = edgegrid.example.com
 access_token = akaa-xxxxxxxxxxxxxxxx-xxxxxxxxxxxxxxxx
 client_token = akaa-xxxxxxxxxxxxxxxx-xxxxxxxxxxxxxxxx

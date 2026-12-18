@@ -3,9 +3,9 @@ provider "akamai" {
 }
 
 resource "akamai_deliverymanager_hostname_set_version" "test" {
-  workspace_name         = "test-workspace"
-  hostname_set_name      = "test-hostnameset"
-  validate_ownership_now = true
+  workspace_name     = "test-workspace"
+  hostname_set_name  = "test-hostnameset"
+  validate_hostnames = true
   hostnames = [
     {
       hostname = "www.example.com"

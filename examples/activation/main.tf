@@ -105,18 +105,15 @@ resource "akamai_deliverymanager_hostname_set_version" "hosts_version" {
   target_environment = akamai_deliverymanager_environment.sqa2.environment_name
 }
 
-resource "akamai_deliverymanager_activation" "activation" {
-  workspace_name = akamai_deliverymanager_workspace.activation.workspace_name
-  network        = "AKAMAI_STAGING"
-  type           = "ACTIVATE_ENVIRONMENT_AND_HOSTNAME_SETS"
+resource "akamai_deliverymanager_active_state" "activation" {
+  workspace_name      = akamai_deliverymanager_workspace.activation.workspace_name
+  environment_name    = akamai_deliverymanager_environment_version.sqa2_version.environment_name
+  environment_version = akamai_deliverymanager_environment_version.sqa2_version.version
+  network             = "AKAMAI_STAGING"
   hostname_sets = [
     {
       hostname_set_name = akamai_deliverymanager_hostname_set_version.hosts_version.hostname_set_name
       version           = akamai_deliverymanager_hostname_set_version.hosts_version.version
     }
   ]
-  environment = {
-    environment_name = akamai_deliverymanager_environment_version.sqa2_version.environment_name
-    version          = akamai_deliverymanager_environment_version.sqa2_version.version
-  }
 }

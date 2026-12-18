@@ -222,6 +222,25 @@ func (r *customRuleSetVersionResource) ModifyPlan(ctx context.Context, req resou
 	resp.RequiresReplace.Append(path.Root("rule_set_name"))
 }
 
+func (r *customRuleSetVersionResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	tflog.Info(ctx, "VALIDATE CONFIG custom_rule_set_version")
+	var data resource_custom_rule_set_version.CustomRuleSetVersionModel
+
+	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// check that object keys in "rules" only contain snake_case identifiers
+
+	if !data.Rules.IsNull() && !data.Rules.IsUnknown() {
+		rulesData := data.Rules.UnderlyingValue()
+		if !rulesData.IsUnknown() {
+			validateDynamicValue(path.Root("rules"), rulesData, "rules", &resp.Diagnostics)
+		}
+	}
+}
+
 const customRuleSetVersionUrlPattern = "/delivery-manager/v1/workspaces/%s/environments/%s/rule-sets/%s/versions"
 
 func createCustomRuleSetVersionCollectionUrl(host string, workspace string, environment string, rule_set string) string {

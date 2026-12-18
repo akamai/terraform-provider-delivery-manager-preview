@@ -31,16 +31,6 @@ func WorkspaceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Unique identifier for the contract, linking to billing or licensing agreements.\n",
 				MarkdownDescription: "Unique identifier for the contract, linking to billing or licensing agreements.\n",
 			},
-			"created_by": schema.StringAttribute{
-				Optional:            true,
-				Description:         "User identifier for the person who created the workspace.\n",
-				MarkdownDescription: "User identifier for the person who created the workspace.\n",
-			},
-			"created_time": schema.StringAttribute{
-				Optional:            true,
-				Description:         "A string representing an ISO 8601 timestamp.\n",
-				MarkdownDescription: "A string representing an ISO 8601 timestamp.\n",
-			},
 			"default_group_id": schema.StringAttribute{
 				Required:            true,
 				Description:         "A unique identifier for a group that controls access to workspace components. You configure groups in [Identity and Access Management](https://techdocs.akamai.com/iam-api/reference/api).\n",
@@ -54,21 +44,16 @@ func WorkspaceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Additional description for the workspace.\n",
 				MarkdownDescription: "Additional description for the workspace.\n",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(255),
+					stringvalidator.LengthAtMost(4000),
 				},
 			},
 			"display_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\nIf no `workspaceName` is provided one will be created from `displayName`.\n",
-				MarkdownDescription: "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`.\nIf no `workspaceName` is provided one will be created from `displayName`.\n",
+				Description:         "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`. If no `workspaceName` is provided one will be created from `displayName`.\n",
+				MarkdownDescription: "Name of the workspace visible in the Control Center application. You can change this value without affecting the `workspaceName`. If no `workspaceName` is provided one will be created from `displayName`.\n",
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(500),
 				},
-			},
-			"modified_by": schema.StringAttribute{
-				Optional:            true,
-				Description:         "User identifier for the person who last modified the workspace.\n",
-				MarkdownDescription: "User identifier for the person who last modified the workspace.\n",
 			},
 			"product_id": schema.StringAttribute{
 				Required:            true,
@@ -83,11 +68,11 @@ func WorkspaceResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"workspace_name": schema.StringAttribute{
 				Optional:            true,
-				Description:         "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.",
-				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You can [rename the workspace](ref:post-rename-workspace) with a separate operation after you [initially create](ref:post-create-workspace) the resource.",
+				Description:         "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
+				MarkdownDescription: "Name of the workspace that unifies all resources for your application or service. You set this when you [create the workspace](ref:post-create-workspace).\n",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(255),
-					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9-]+$"), ""),
+					stringvalidator.LengthBetween(2, 600),
+					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z][a-z0-9._-]+$"), ""),
 				},
 			},
 		},
@@ -97,12 +82,9 @@ func WorkspaceResourceSchema(ctx context.Context) schema.Schema {
 type WorkspaceModel struct {
 	AdditionalGroupIds types.List   `tfsdk:"additional_group_ids"`
 	ContractId         types.String `tfsdk:"contract_id"`
-	CreatedBy          types.String `tfsdk:"created_by"`
-	CreatedTime        types.String `tfsdk:"created_time"`
 	DefaultGroupId     types.String `tfsdk:"default_group_id"`
 	Description        types.String `tfsdk:"description"`
 	DisplayName        types.String `tfsdk:"display_name"`
-	ModifiedBy         types.String `tfsdk:"modified_by"`
 	ProductId          types.String `tfsdk:"product_id"`
 	Tags               types.List   `tfsdk:"tags"`
 	WorkspaceName      types.String `tfsdk:"workspace_name"`

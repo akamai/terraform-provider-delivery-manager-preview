@@ -2,7 +2,6 @@ package deliverymanager
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 )
 
@@ -19,7 +18,7 @@ func parseNumber(value interface{}) (int64, error) {
 			return -1, err
 		}
 	} else {
-		return -1, errors.New(fmt.Sprintf("Invalid version %+v", value))
+		return -1, fmt.Errorf("invalid version %+v", value)
 	}
 }
 

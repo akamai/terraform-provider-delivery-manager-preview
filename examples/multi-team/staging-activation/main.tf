@@ -16,18 +16,15 @@ data "akamai_deliverymanager_hostname_set" "hosts" {
   hostname_set_name = "hosts"
 }
 
-resource "akamai_deliverymanager_activation" "staging_activation" {
-  workspace_name = data.akamai_deliverymanager_environment.production.workspace_name
-  network        = "AKAMAI_STAGING"
-  type           = "ACTIVATE_ENVIRONMENT_AND_HOSTNAME_SETS"
+resource "akamai_deliverymanager_active_state" "staging_activation" {
+  workspace_name      = data.akamai_deliverymanager_environment.production.workspace_name
+  environment_name    = data.akamai_deliverymanager_environment.production.environment_name
+  environment_version = data.akamai_deliverymanager_environment.production.latest_version
+  network             = "AKAMAI_STAGING"
   hostname_sets = [
     {
       hostname_set_name = data.akamai_deliverymanager_hostname_set.hosts.hostname_set_name
       version           = data.akamai_deliverymanager_hostname_set.hosts.latest_version
     }
   ]
-  environment = {
-    environment_name = data.akamai_deliverymanager_environment.production.environment_name
-    version          = data.akamai_deliverymanager_environment.production.latest_version
-  }
 }

@@ -29,7 +29,6 @@ func createDtoFromPlan(ctx context.Context, plan tfsdk.Plan, skip_attrs []string
 			tflog.Debug(ctx, fmt.Sprintf("skipping write-only attribute %s", k))
 			continue
 		}
-		// Skip computed-only attributes (not Optional, not Required, only Computed)
 		if v.IsComputed() && !v.IsOptional() && !v.IsRequired() {
 			tflog.Debug(ctx, fmt.Sprintf("skipping computed-only attribute %s", k))
 			continue
@@ -126,7 +125,7 @@ func createDtoAttributeFromPlan(ctx context.Context, attr schema.Attribute, path
 				return listResult, nil
 
 			default:
-				tflog.Error(ctx, fmt.Sprintf("list type not supported"))
+				tflog.Error(ctx, "list type not supported")
 			}
 		}
 		return nil, nil
@@ -145,19 +144,29 @@ func createDtoAttributeFromPlan(ctx context.Context, attr schema.Attribute, path
 
 		nestedArray := make([]interface{}, len(listVal.Elements()))
 		for i := 0; i < len(listVal.Elements()); i++ {
-			nested := make(map[string]interface{})
-
-			for k, v := range attrType.GetNestedObject().GetAttributes() {
-				tflog.Info(ctx, fmt.Sprintf("path=%s nested %s=%s", path, k, v))
-				nestedVal, d := createDtoAttributeFromPlan(ctx, v, path.AtListIndex(i).AtName(k), plan)
-				if d != nil {
-					return nil, d
-				}
-				if nestedVal != nil {
-					nested[strcase.ToLowerCamel(k)] = nestedVal
-				}
+			nested, d := createNestedDtoFromPlan(ctx, attrType.NestedObject.Attributes, path.AtListIndex(i), plan)
+			if d != nil {
+				return nil, d
 			}
+			nestedArray[i] = nested
+		}
+		return nestedArray, nil
 
+	case schema.SetNestedAttribute:
+		var setVal types.Set
+		if d := plan.GetAttribute(ctx, path, &setVal); d.HasError() {
+			return nil, d
+		}
+		if setVal.IsNull() || setVal.IsUnknown() {
+			return nil, nil
+		}
+		elements := setVal.Elements()
+		nestedArray := make([]interface{}, len(elements))
+		for i, element := range elements {
+			nested, d := createNestedDtoFromPlan(ctx, attrType.NestedObject.Attributes, path.AtSetValue(element), plan)
+			if d != nil {
+				return nil, d
+			}
 			nestedArray[i] = nested
 		}
 		return nestedArray, nil
@@ -179,18 +188,7 @@ func createDtoAttributeFromPlan(ctx context.Context, attr schema.Attribute, path
 		tflog.Info(ctx, fmt.Sprintf("Checking if path %s is present, so building the object", path))
 
 		// we have a value in the plan, so we can continue building the attributes
-		nested := make(map[string]interface{})
-		for k, v := range attrType.GetNestedObject().GetAttributes() {
-			tflog.Info(ctx, fmt.Sprintf("path=%s nested %s=%s", path, k, v))
-			nestedVal, d := createDtoAttributeFromPlan(ctx, v, path.AtName(k), plan)
-			if d != nil {
-				return nil, d
-			}
-			if nestedVal != nil {
-				nested[strcase.ToLowerCamel(k)] = nestedVal
-			}
-		}
-		return nested, nil
+		return createNestedDtoFromPlan(ctx, attrType.Attributes, path, plan)
 
 	case schema.DynamicAttribute:
 		tflog.Info(ctx, fmt.Sprintf("path=%s dynamic attribute", path))
@@ -220,6 +218,20 @@ func createDtoAttributeFromPlan(ctx context.Context, attr schema.Attribute, path
 		diags.AddError("type not implemented", fmt.Sprintf("implement %T", attrType))
 		return nil, diags
 	}
+}
+
+func createNestedDtoFromPlan(ctx context.Context, attributes map[string]schema.Attribute, path path.Path, plan tfsdk.Plan) (map[string]interface{}, diag.Diagnostics) {
+	nested := make(map[string]interface{}, len(attributes))
+	for name, attribute := range attributes {
+		value, d := createDtoAttributeFromPlan(ctx, attribute, path.AtName(name), plan)
+		if d != nil {
+			return nil, d
+		}
+		if value != nil {
+			nested[strcase.ToLowerCamel(name)] = value
+		}
+	}
+	return nested, nil
 }
 
 // unpack from hcl DynamicType into json compatible interface{} (usually map[string]interface{}

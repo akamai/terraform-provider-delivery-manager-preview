@@ -30,7 +30,7 @@ provider "akamai" {
 | [akamai_deliverymanager_hostname_set_version](resources/akamai_deliverymanager_hostname_set_version) | Manage a versioned hostname set configuration |
 | [akamai_deliverymanager_custom_rule_set](resources/akamai_deliverymanager_custom_rule_set) | Manage a custom rule set |
 | [akamai_deliverymanager_custom_rule_set_version](resources/akamai_deliverymanager_custom_rule_set_version) | Manage a versioned custom rule set |
-| [akamai_deliverymanager_activation](resources/akamai_deliverymanager_activation) | Activate environments and hostname sets on a network |
+| [akamai_deliverymanager_active_state](resources/akamai_deliverymanager_active_state) | Manage the active environment version and hostname sets on a network |
 | [akamai_deliverymanager_edge_hostname](resources/akamai_deliverymanager_edge_hostname) | Manage an edge hostname |
 
 ## Data Sources
