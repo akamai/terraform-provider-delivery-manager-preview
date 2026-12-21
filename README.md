@@ -15,13 +15,13 @@ Use the Delivery Manager Provider to manage and provision your Akamai Delivery M
 
 ## Installation
 
-To automatically install the Delivery Manager Provider, add it to your Terraform configuration and run `terraform init`:
+Once the preview release is available in the Terraform Registry, add it to your Terraform configuration and run `terraform init`.
 
 ```hcl
 terraform {
   required_providers {
     akamai = {
-      source  = "akamai/delivery-manager"
+      source  = "akamai/delivery-manager-preview"
       version = "~> 1.0"
     }
   }
@@ -31,6 +31,14 @@ provider "akamai" {
   edgerc         = "~/.edgerc"
   config_section = "default"
 }
+```
+
+### Migrating an existing workspace
+
+If `terraform providers` lists `akamai/delivery-manager` in your state, update the source address in each module. In each affected Terraform workspace, run the following command to associate the existing resources with the preview provider, then run `terraform init` and review `terraform plan`.
+
+```sh
+terraform state replace-provider registry.terraform.io/akamai/delivery-manager registry.terraform.io/akamai/delivery-manager-preview
 ```
 
 ## Authentication
@@ -121,7 +129,7 @@ cd terraform-provider-delivery-manager-preview
 make build
 ```
 
-The binary is written to `.build/terraform-provider-delivery-manager` and is named `terraform-provider-delivery-manager`.
+The binary is written to `.build/terraform-provider-delivery-manager-preview`.
 
 ### Install locally for Terraform
 
@@ -134,7 +142,7 @@ make install
 This copies the binary to:
 
 ```
-~/.terraform.d/plugins/registry.terraform.io/akamai/delivery-manager/1.0.0/<OS>_<ARCH>/terraform-provider-delivery-manager_v1.0.0
+~/.terraform.d/plugins/registry.terraform.io/akamai/delivery-manager-preview/1.0.1/<OS>_<ARCH>/terraform-provider-delivery-manager-preview_v1.0.1
 ```
 
 Then configure your Terraform root module to use the local version:
@@ -143,8 +151,8 @@ Then configure your Terraform root module to use the local version:
 terraform {
   required_providers {
     akamai = {
-      source  = "registry.terraform.io/akamai/delivery-manager"
-      version = "1.0.0"
+      source  = "registry.terraform.io/akamai/delivery-manager-preview"
+      version = "1.0.1"
     }
   }
 }

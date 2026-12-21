@@ -12,10 +12,10 @@ import (
 
 const (
 	// ProviderRegistryPath is the path for the provider in the terraform registry.
-	ProviderRegistryPath = "registry.terraform.io/akamai/delivery-manager"
+	ProviderRegistryPath = "registry.terraform.io/akamai/delivery-manager-preview"
 
 	// ProviderName is the name of the provider.
-	ProviderName = "terraform-provider-delivery-manager"
+	ProviderName = "terraform-provider-delivery-manager-preview"
 )
 
 func userAgent(terraformVersion string) string {

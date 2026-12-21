@@ -4,7 +4,7 @@
 tests/
 
 .build/
-terraform-provider-delivery-manager
+terraform-provider-delivery-manager-preview
 terraform.tfstate
 terraform.tfstate.backup
 *.log

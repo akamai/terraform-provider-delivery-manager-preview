@@ -354,7 +354,7 @@ func mockSession(t *testing.T, mockServer *httptest.Server) session.Session {
 	config := edgegrid.Config{Host: serverURL.Host}
 
 	meta, err := configureContext(contextConfig{
-		userAgent:      "terraform-provider-delivery-manager",
+		userAgent:      ProviderName,
 		edgegridConfig: &config,
 		ctx:            context.Background(),
 	})
