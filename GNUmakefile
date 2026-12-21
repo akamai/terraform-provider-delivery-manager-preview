@@ -1,5 +1,5 @@
 TEST ?= $$(go list ./... | grep -v retryablehttp)
-PKG_NAME = delivery-manager
+PKG_NAME = delivery-manager-preview
 
 GOIMPORTS_VERSION = v0.24.0
 
@@ -7,7 +7,7 @@ GOIMPORTS_VERSION = v0.24.0
 version = 1.0.1
 registry_name = registry.terraform.io
 namespace = akamai
-bin_name = terraform-provider-delivery-manager
+bin_name = terraform-provider-$(PKG_NAME)
 build_dir = .build
 TF_PLUGIN_DIR ?= ~/.terraform.d/plugins
 install_path = $(TF_PLUGIN_DIR)/$(registry_name)/$(namespace)/$(PKG_NAME)/$(version)/$$(go env GOOS)_$$(go env GOARCH)

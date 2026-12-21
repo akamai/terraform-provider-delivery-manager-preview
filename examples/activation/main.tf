@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     akamai = {
-      source = "akamai/delivery-manager"
+      source = "akamai/delivery-manager-preview"
     }
   }
 }

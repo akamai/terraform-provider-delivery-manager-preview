@@ -13,6 +13,15 @@ The Akamai Delivery Manager provider lets you manage and provision Akamai Delive
 The provider authenticates using Akamai EdgeGrid credentials. Set up a `~/.edgerc` file or use environment variables:
 
 ```terraform
+terraform {
+  required_providers {
+    akamai = {
+      source  = "akamai/delivery-manager-preview"
+      version = "~> 1.0"
+    }
+  }
+}
+
 provider "akamai" {
   edgerc         = "~/.edgerc"
   config_section = "default"
